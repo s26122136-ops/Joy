@@ -118,7 +118,7 @@
       user-select: none;
     }
 
-    /* 1. 已解鎖狀態 (Week 1 ~ 6) */
+    /* 1. 已解鎖狀態 (Week 1 ~ 7) */
     .card.unlocked {
       background-color: var(--card-unlocked-bg);
       color: var(--primary-text);
@@ -172,7 +172,7 @@
       transform: scaleX(1);
     }
 
-    /* 2. 未解鎖狀態 (Week 7 ~ 16) */
+    /* 2. 未解鎖狀態 (Week 8 ~ 16) */
     .card.locked {
       background-color: var(--card-locked-bg);
       color: var(--locked-text);
@@ -263,7 +263,7 @@
 
   <!-- 16 個任務關卡按鈕網格 -->
   <main class="portfolio-grid">
-    <!-- 已解鎖項目 1 ~ 6 -->
+    <!-- 已解鎖項目 1 ~ 7 -->
     <a href="w1/index.html" class="card unlocked">
       <span class="week-tag">Week 01</span>
       <span class="title">數位名片</span>
@@ -294,11 +294,12 @@
       <span class="title">作業 6</span>
     </a>
 
-    <!-- 未解鎖項目 7 ~ 16 -->
-    <div class="card locked">
-      <span class="lock-icon">🔒</span>
-      <span class="title">Week 7 - 未解鎖</span>
-    </div>
+    <a href="w7/index.html" class="card unlocked">
+      <span class="week-tag">Week 07</span>
+      <span class="title">SnapMap 自拍足跡</span>
+    </a>
+
+    <!-- 未解鎖項目 8 ~ 16 -->
     <div class="card locked">
       <span class="lock-icon">🔒</span>
       <span class="title">Week 8 - 未解鎖</span>
