@@ -507,16 +507,13 @@
       <div class="card locked">
         <span class="lock-icon">🔒</span>
         <span class="title">Week 15 - 未解鎖</span>
-  </div>
-      <div class="card">
-        <span class="unlock-icon">🔓</span>
-        <span class="title">Week 16 - 已解鎖</span>
-      </div>
+ </div>
+      <!-- 已解鎖：點擊開啟「咔嚓！快樂動物園」 -->
+      <a href="happy_zoo.html" class="card unlocked" style="text-decoration: none; color: inherit;">
+        <span class="unlock-icon">🦁</span>
+        <span class="title">Week 16 - 咔嚓！快樂動物園</span>
+      </a>
     </main>
-    <footer class="portfolio-footer">
-      <p>© Course Portfolio. All rights reserved.</p>
-    </footer>
-  </div>
 
   <!-- =========================================================================
        視圖二：作業七 - SnapMap 好友自拍足跡地圖（預設隱藏，點擊 Week 7 開啟）
