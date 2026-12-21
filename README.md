@@ -507,13 +507,12 @@
       <div class="card locked">
         <span class="lock-icon">🔒</span>
         <span class="title">Week 15 - 未解鎖</span>
-      </div>
-      <div class="card locked">
-        <span class="lock-icon">🔒</span>
-        <span class="title">Week 16 - 未解鎖</span>
+  </div>
+      <div class="card">
+        <span class="unlock-icon">🔓</span>
+        <span class="title">Week 16 - 已解鎖</span>
       </div>
     </main>
-
     <footer class="portfolio-footer">
       <p>© Course Portfolio. All rights reserved.</p>
     </footer>
