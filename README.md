@@ -507,7 +507,7 @@
       <div class="card locked">
         <span class="lock-icon">🔒</span>
         <span class="title">Week 15 - 未解鎖</span>
-</div>
+      </div>
       <div class="card">
         <span class="unlock-icon">🔓</span>
         <span class="title">Week 16 - 已解鎖</span>
