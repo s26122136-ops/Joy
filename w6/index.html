@@ -258,7 +258,7 @@
               咔嚓！快樂動物園
             </h1>
             <p class="text-xs sm:text-sm text-amber-100/95 font-medium mt-0.5">
-              每 10 分鐘拍照領養新夥伴・記得 3 小時內要拍照陪牠們喔！
+              隨時拍照領養新夥伴（無冷卻限制）・記得 3 小時內要拍照陪牠們喔！
             </p>
           </div>
         </div>
@@ -373,7 +373,7 @@
             <div id="cooldownProgressBar" class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: 100%;"></div>
           </div>
           <p id="cooldownHintText" class="text-xs text-center font-bold text-emerald-700">
-            ✅ 現在可以拍照！拍完一張立即獲得隨機可愛動物
+            ✅ 拍照無限制！隨時可以拍照迎接新動物
           </p>
         </div>
       </div>
@@ -481,13 +481,7 @@
     <!-- ==================== 5. 折疊式體驗測試工具（預設收合） ==================== -->
     <section class="max-w-3xl mx-auto">
       <details class="group bg-white/90 border-2 border-dashed border-zoo-wood rounded-2xl overflow-hidden shadow-sm">
-        <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between font-bold text-sm text-zoo-woodDark hover:bg-amber-50/60 transition-colors">
-          <span class="flex items-center gap-2">
-            <span>🛠️</span> 體驗測試工具
-          </span>
-          <span class="text-xs text-stone-500 group-open:rotate-180 transition-transform">▼</span>
-        </summary>
-        <div class="px-4 pb-4 pt-2 border-t border-dashed border-stone-200 flex flex-wrap items-center justify-center gap-2.5 bg-amber-50/30">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 bg-amber-50/30">
           <button
             id="devSkipCooldownBtn"
             class="btn-bounce px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 transition-colors"
@@ -499,6 +493,12 @@
             class="btn-bounce px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-emerald-300 transition-colors"
           >
             ➕ 一鍵新增測試動物
+          </button>
+          <button
+            id="devGrowPetsBtn"
+            class="btn-bounce px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 border-2 border-purple-300 transition-colors"
+          >
+            🌱 讓所有動物長大 1 階段
           </button>
           <button
             id="devSimulateOverdueBtn"
@@ -590,6 +590,7 @@
         <div>
           <div id="petModalName" class="text-2xl font-black text-zoo-woodDark">淡定水豚君</div>
           <div id="petModalSpecies" class="text-xs font-bold text-stone-500 mt-0.5">情緒穩定・萬獸之友</div>
+          <div id="petModalDetectHint" class="hidden mt-1.5 inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full"></div>
         </div>
 
         <!-- 拍攝的照片縮圖 -->
@@ -602,9 +603,9 @@
             </div>
           </div>
         </div>
-
-        <div class="text-xs text-stone-500 font-medium">
-          領養時間：<span id="petModalTime" class="text-stone-700 font-bold"></span>
+        <div class="text-xs text-stone-500 font-medium space-y-0.5">
+          <div>領養時間：<span id="petModalTime" class="text-stone-700 font-bold"></span></div>
+          <div>成長階段：<span id="petModalStage" class="text-emerald-700 font-black"></span></div>
         </div>
 
         <div class="flex gap-2.5 pt-1">
@@ -628,229 +629,133 @@
   <!-- ==================== JavaScript 核心邏輯 ==================== -->
   <script>
     /***********************************************************
-     * 1. 常數與動物圖鑑資料
+     * 1. 系統常數與狀態變數
      ***********************************************************/
-    const STORAGE_KEY = 'happy_zoo_snap_pet_v3';
-    const COOLDOWN_MS = 10 * 60 * 1000;      // 10 分鐘 = 600 秒
-    const PENALTY_MS  = 3 * 60 * 60 * 1000;  // 3 小時 = 10800 秒
+    const STORAGE_KEY = 'happy_zoo_save_v1';
+    const COOLDOWN_MS = 0;                 // 拍照時間無限制（0 毫秒冷卻）
+    const PENALTY_MS = 3 * 60 * 60 * 1000; // 3 小時未拍照扣一隻寵物
 
-    // 專屬可愛水豚君 SVG 插畫（頭頂有招牌小橘子！）
-    const CAPYBARA_SVG = `
-      <svg viewBox="0 0 100 100" class="w-[1em] h-[1em] inline-block align-middle overflow-visible" aria-label="淡定水豚君">
-        <!-- 後耳 -->
-        <ellipse cx="32" cy="36" rx="7" ry="6" fill="#8d6241" stroke="#5c3d28" stroke-width="2.5"/>
-        <ellipse cx="32" cy="36" rx="3.5" ry="3" fill="#cfa07d"/>
-        <!-- 圓滾滾身體 -->
-        <ellipse cx="52" cy="64" rx="33" ry="24" fill="#a67550" stroke="#5c3d28" stroke-width="3"/>
-        <!-- 肚皮陰影 -->
-        <ellipse cx="52" cy="76" rx="22" ry="9" fill="#8d6241" opacity="0.35"/>
-        <!-- 短短小腳 -->
-        <rect x="30" y="80" width="12" height="10" rx="5" fill="#7a5236" stroke="#5c3d28" stroke-width="2.5"/>
-        <rect x="60" y="80" width="12" height="10" rx="5" fill="#7a5236" stroke="#5c3d28" stroke-width="2.5"/>
-        <!-- 大頭與方方的可愛口鼻 -->
-        <ellipse cx="44" cy="48" rx="24" ry="18" fill="#b4815b" stroke="#5c3d28" stroke-width="3"/>
-        <ellipse cx="26" cy="52" rx="14" ry="11" fill="#c7956e" stroke="#5c3d28" stroke-width="2.5"/>
-        <!-- 前耳 -->
-        <ellipse cx="54" cy="33" rx="7" ry="6" fill="#a67550" stroke="#5c3d28" stroke-width="2.5"/>
-        <ellipse cx="54" cy="33" rx="3.5" ry="3" fill="#e0b592"/>
-        <!-- 淡定瞇瞇眼 -->
-        <path d="M 38 45 Q 42 42 46 45" fill="none" stroke="#3e2718" stroke-width="3" stroke-linecap="round"/>
-        <!-- 可愛鼻孔與嘴巴 -->
-        <ellipse cx="21" cy="49" rx="2.5" ry="1.8" fill="#4a2e1b"/>
-        <path d="M 19 56 Q 23 58 27 56" fill="none" stroke="#4a2e1b" stroke-width="2" stroke-linecap="round"/>
-        <!-- 臉頰腮紅 -->
-        <ellipse cx="36" cy="54" rx="4.5" ry="2.5" fill="#f48fb1" opacity="0.55"/>
-        <!-- 頭頂招牌小橘子 -->
-        <circle cx="43" cy="23" r="9.5" fill="#ff9800" stroke="#c66900" stroke-width="2"/>
-        <ellipse cx="40" cy="20" rx="2.5" ry="1.5" fill="#ffe0b2" transform="rotate(-25 40 20)"/>
-        <!-- 橘子綠葉 -->
-        <path d="M 43 13 C 46 7, 54 8, 52 14 C 49 16, 45 15, 43 13 Z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
-      </svg>
-    `;
+    // 可愛的淡定水豚君 inline SVG（解決部分裝置 Emoji 顯示為河狸的問題）
+    const CAPYBARA_SVG = `<svg viewBox="0 0 100 100" class="w-full h-full inline-block" aria-label="淡定水豚君">
+      <ellipse cx="50" cy="64" rx="34" ry="26" fill="#a16e47"/>
+      <ellipse cx="28" cy="40" rx="8" ry="10" fill="#8d5c38"/>
+      <ellipse cx="72" cy="40" rx="8" ry="10" fill="#8d5c38"/>
+      <ellipse cx="50" cy="54" rx="28" ry="23" fill="#b57f54"/>
+      <ellipse cx="50" cy="62" rx="18" ry="13" fill="#8d5c38"/>
+      <circle cx="43" cy="59" r="2.2" fill="#3e2723"/>
+      <circle cx="57" cy="59" r="2.2" fill="#3e2723"/>
+      <path d="M44 67 Q50 71 56 67" stroke="#3e2723" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M32 50 L41 51" stroke="#3e2723" stroke-width="3" stroke-linecap="round"/>
+      <path d="M68 50 L59 51" stroke="#3e2723" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="50" cy="26" r="10" fill="#ff9800"/>
+      <path d="M50 16 Q54 11 58 14 Q54 18 50 16 Z" fill="#4caf50"/>
+      <circle cx="34" cy="84" rx="7" ry="5" fill="#8d5c38"/>
+      <ellipse cx="34" cy="84" rx="7" ry="5" fill="#8d5c38"/>
+      <ellipse cx="66" cy="84" rx="7" ry="5" fill="#8d5c38"/>
+    </svg>`;
 
+    // 15 種可愛動物園圖鑑
     const ANIMAL_SPECIES = [
-      { id: 'capybara',  emoji: CAPYBARA_SVG, name: '淡定水豚君',   trait: '情緒穩定・頭頂愛放橘子・萬獸之友', rarity: 'SSR 稀有神獸', color: 'bg-yellow-600' },
-      { id: 'redpanda',  emoji: '🐼', name: '蓬尾小熊貓',   trait: '圓圓蓬鬆尾巴・撒嬌界的小冠軍',     rarity: 'SR 超人氣',   color: 'bg-orange-600' },
-      { id: 'penguin',   emoji: '🐧', name: '國王企鵝',     trait: '走路一搖一擺・最愛滑冰玩雪',       rarity: 'R 冰原小將',  color: 'bg-sky-500' },
-      { id: 'alpaca',    emoji: '🦙', name: '雲朵羊駝',     trait: '毛絨絨超好摸・表情總是很無辜',     rarity: 'SR 軟萌担当', color: 'bg-pink-400' },
-      { id: 'meerkat',   emoji: '🐿️', name: '站崗小狐獴',   trait: '愛站高高曬太陽・警覺又呆萌',       rarity: 'R 草原哨兵',  color: 'bg-amber-600' },
-      { id: 'koala',     emoji: '🐨', name: '呼嚕無尾熊',   trait: '一天睡 20 小時・抱著樹幹作美夢',   rarity: 'R 療癒系',    color: 'bg-slate-500' },
-      { id: 'giraffe',   emoji: '🦒', name: '星星長頸鹿',   trait: '視野超好・喜歡偷看雲朵飄過',       rarity: 'SR 森林高個', color: 'bg-orange-400' },
-      { id: 'sloth',     emoji: '🦥', name: '慢活小樹懶',   trait: '凡事慢慢來・臉上永遠掛著微笑',     rarity: 'SR 佛系寶貝', color: 'bg-emerald-600' },
-      { id: 'otter',     emoji: '🦦', name: '牽手小海獺',   trait: '睡覺要牽手・愛把小石頭收口袋',     rarity: 'SSR 水岸甜心', color: 'bg-cyan-600' },
-      { id: 'fennec',    emoji: '🦊', name: '大耳耳廓狐',   trait: '耳朵比臉大・聽得到點心袋聲音',     rarity: 'SSR 沙漠精靈', color: 'bg-amber-500' },
-      { id: 'elephant',  emoji: '🐘', name: '大耳小象',     trait: '記性超好・喜歡用鼻子噴水玩',       rarity: 'R 溫柔巨人',  color: 'bg-indigo-500' },
-      { id: 'raccoon',   emoji: '🦝', name: '愛洗小浣熊',   trait: '什麼都要先洗一洗・聰明又調皮',     rarity: 'R 森林小偷',  color: 'bg-zinc-600' },
-      { id: 'rabbit',    emoji: '🐰', name: '垂耳小白兔',   trait: '愛吃紅蘿蔔・開心時會蹦蹦跳',       rarity: 'N 草地精靈',  color: 'bg-rose-400' },
-      { id: 'hedgehog',  emoji: '🦔', name: '圓滾小刺蝟',   trait: '害羞會縮成球・其實超級愛撒嬌',     rarity: 'R 森林刺客',  color: 'bg-amber-700' },
-      { id: 'lion',      emoji: '🦁', name: '暖陽小獅子',   trait: '蓬鬆大鬃毛・午睡時間最可愛',       rarity: 'SSR 草原小王', color: 'bg-orange-500' },
+      { id: 'capybara', name: '淡定水豚君', emoji: CAPYBARA_SVG, rarity: '稀有神獸', color: 'bg-amber-600', trait: '情緒穩定・頭頂小橘子' },
+      { id: 'redpanda', name: '蓬尾小熊貓', emoji: '🦊', rarity: '人氣明星', color: 'bg-orange-500', trait: '愛吃竹葉・毛茸茸尾巴' },
+      { id: 'penguin',  name: '國王企鵝',   emoji: '🐧', rarity: '超人氣',   color: 'bg-sky-600',    trait: '搖擺散步・怕熱小紳士' },
+      { id: 'alpaca',   name: '雲朵羊駝',   emoji: '🦙', rarity: '超人氣',   color: 'bg-emerald-500', trait: '蓬鬆軟萌・治癒笑容' },
+      { id: 'meerkat',  name: '站哨狐獴',   emoji: '🐿️', rarity: '常見夥伴', color: 'bg-amber-500',  trait: '好奇寶寶・愛曬太陽' },
+      { id: 'koala',    name: '愛睏無尾熊', emoji: '🐨', rarity: '常見夥伴', color: 'bg-slate-500',  trait: '一天睡18小時・抱樹專家' },
+      { id: 'giraffe',  name: '長頸鹿小高', emoji: '🦒', rarity: '稀有神獸', color: 'bg-yellow-600', trait: '視野超好・溫柔優雅' },
+      { id: 'sloth',    name: '慢活樹懶',   emoji: '🦥', rarity: '人氣明星', color: 'bg-stone-500',  trait: '放慢腳步・佛系生活' },
+      { id: 'otter',    name: '牽手小海獺', emoji: '🦦', rarity: '人氣明星', color: 'bg-cyan-600',   trait: '睡覺要牽手・愛玩石頭' },
+      { id: 'fennec',   name: '大耳耳廓狐', emoji: '🐕', rarity: '稀有神獸', color: 'bg-amber-400',  trait: '耳朵超大・沙漠小精靈' },
+      { id: 'elephant', name: '圓耳小象',   emoji: '🐘', rarity: '稀有神獸', color: 'bg-indigo-500', trait: '記憶力超強・愛玩水' },
+      { id: 'raccoon',  name: '洗洗小浣熊', emoji: '🦝', rarity: '常見夥伴', color: 'bg-zinc-600',   trait: '什麼都要洗・鬼靈精怪' },
+      { id: 'rabbit',   name: '垂耳小白兔', emoji: '🐰', rarity: '常見夥伴', color: 'bg-pink-500',   trait: '愛吃紅蘿蔔・蹦蹦跳跳' },
+      { id: 'hedgehog', name: '圓滾小刺蝟', emoji: '🦔', rarity: '人氣明星', color: 'bg-amber-700',  trait: '害羞內向・其實超軟萌' },
+      { id: 'lion',     name: '暖陽小獅子', emoji: '🦁', rarity: '傳說王者', color: 'bg-orange-600', trait: '蓬鬆鬃毛・其實很愛撒嬌' },
     ];
 
-    /***********************************************************
-     * 2. 狀態管理與 localStorage 持久化
-     ***********************************************************/
+    const WALKER_QUOTES = [
+      '今天天氣真好～ ☀️',
+      '來陪我玩嘛！',
+      '好想吃小點心喔 🥕',
+      '蹭蹭你～最喜歡你了！',
+      '散步真舒服 🌿',
+      '快拍張照迎接新朋友吧！',
+      '呼噜呼噜～好放鬆',
+    ];
+    const SNACK_ICONS = ['🥕', '🍎', '🍓', '🍉', '🍌', '🥬', '🍊', '🍪'];
+
     let state = {
-      pets: [],            // { uid, speciesId, adoptedAt, photoDataUrl, pats }
-      lastPhotoTime: null, // timestamp (ms)
-      cooldownEnd: null,   // timestamp (ms)
-      totalPhotos: 0,      // 累計拍照次數
+      pets: [],
+      lastPhotoTime: null,
+      cooldownEnd: null,
+      totalPhotos: 0
     };
 
     let cameraStream = null;
     let activeModalPet = null;
-
-    // 生態散步區動態物件
-    const WALKER_QUOTES = [
-      '摸摸我～',
-      '今天天氣真好！',
-      '好喜歡新朋友！',
-      '有好吃的點心嗎？',
-      '一起曬太陽吧！',
-      '這裡的草地好舒服～',
-      '咔嚓！拍我拍我！'
-    ];
-    const SNACK_ICONS = ['🥕', '🍎', '🍓', '🎍', '🍉', '🍌'];
-    const walkersMap = new Map(); // uid -> walkerState
-    let meadowSnacks = [];        // { id, x, y, el, expiresAt }
+    const walkersMap = new Map();
+    let meadowSnacks = [];
     let meadowLastFrame = 0;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.pets = Array.isArray(parsed.pets) ? parsed.pets : [];
-          state.lastPhotoTime = typeof parsed.lastPhotoTime === 'number' ? parsed.lastPhotoTime : null;
-          state.cooldownEnd = typeof parsed.cooldownEnd === 'number' ? parsed.cooldownEnd : null;
-          state.totalPhotos = typeof parsed.totalPhotos === 'number' ? parsed.totalPhotos : 0;
-        } else {
-          // 初次進入時，預設贈送 4 隻超可愛的動物，讓園區一打開就非常熱鬧！
-          const now = Date.now();
-          state.pets = [
-            { uid: generateUid(), speciesId: 'capybara', adoptedAt: now - 300000, photoDataUrl: null, pats: 2 },
-            { uid: generateUid(), speciesId: 'redpanda', adoptedAt: now - 200000, photoDataUrl: null, pats: 1 },
-            { uid: generateUid(), speciesId: 'penguin',  adoptedAt: now - 100000, photoDataUrl: null, pats: 3 },
-            { uid: generateUid(), speciesId: 'alpaca',   adoptedAt: now,          photoDataUrl: null, pats: 0 }
-          ];
-          state.lastPhotoTime = now;
-          state.cooldownEnd = null;
-          state.totalPhotos = 4;
-          saveState();
-        }
-      } catch (err) {
-        console.error('讀取 localStorage 失敗:', err);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn('localStorage 空間可能已滿，嘗試精簡儲存:', err);
-        try {
-          const trimmed = {
-            ...state,
-            pets: state.pets.map((p, idx) => idx < state.pets.length - 3 ? { ...p, photoDataUrl: null } : p)
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
-        } catch (e2) {
-          console.error('儲存失敗:', e2);
-        }
-      }
-    }
-
+    /***********************************************************
+     * 2. 工具函式
+     ***********************************************************/
     function generateUid() {
       return 'pet_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     }
 
-    /***********************************************************
-     * 3. 可愛音效 (Tone.js)
-     ***********************************************************/
-    let audioReady = false;
-    async function ensureAudio() {
-      if (audioReady || typeof Tone === 'undefined') return;
-      try {
-        await Tone.start();
-        audioReady = true;
-      } catch (e) {}
+    function formatDateTime(ts) {
+      if (!ts) return '尚未拍照';
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    async function playShutterSound() {
-      await ensureAudio();
-      if (typeof Tone === 'undefined') return;
-      try {
-        const noise = new Tone.NoiseSynth({
-          noise: { type: 'white' },
-          envelope: { attack: 0.002, decay: 0.07, sustain: 0 }
-        }).toDestination();
-        noise.volume.value = -10;
-        noise.triggerAttackRelease('32n');
-
-        const chime = new Tone.Synth({
-          oscillator: { type: 'triangle' },
-          envelope: { attack: 0.01, decay: 0.25, sustain: 0.1, release: 0.4 }
-        }).toDestination();
-        chime.volume.value = -12;
-        const now = Tone.now();
-        chime.triggerAttackRelease('C5', '16n', now + 0.08);
-        chime.triggerAttackRelease('E5', '16n', now + 0.17);
-        chime.triggerAttackRelease('G5', '8n', now + 0.26);
-      } catch (e) {}
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(h)}:${pad(m)}:${pad(s)}`;
     }
 
-    async function playPatSound() {
-      await ensureAudio();
-      if (typeof Tone === 'undefined') return;
-      try {
-        const synth = new Tone.Synth({
-          oscillator: { type: 'sine' },
-          envelope: { attack: 0.01, decay: 0.12, sustain: 0, release: 0.15 }
-        }).toDestination();
-        synth.volume.value = -14;
-        synth.triggerAttackRelease('A5', '16n');
-      } catch (e) {}
-    }
-
-    /***********************************************************
-     * 4. UI 通知 Toast 與愛心特效
-     ***********************************************************/
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = {
+      if (!container) return;
+      const styles = {
         success: 'bg-emerald-600 text-white border-emerald-800',
         warning: 'bg-amber-500 text-white border-amber-700',
         danger:  'bg-rose-600 text-white border-rose-800',
         info:    'bg-zoo-woodDark text-amber-50 border-stone-900',
       };
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-2 shadow-lg text-xs sm:text-sm font-bold text-center transition-all duration-300 ${colors[type] || colors.info}`;
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border-2 shadow-lg text-xs sm:text-sm font-bold text-center transition-all duration-300 ${styles[type] || styles.info}`;
       el.textContent = message;
       container.appendChild(el);
-
       setTimeout(() => {
         el.style.opacity = '0';
-        el.style.transform = 'translateY(-10px)';
+        el.style.transform = 'translateY(-8px)';
         setTimeout(() => el.remove(), 300);
-      }, 3600);
+      }, 3200);
     }
 
     function spawnHearts(x, y, count = 4) {
-      const icons = ['💖', '💕', '✨', '💛'];
+      const icons = ['❤️', '💖', '💕', '✨'];
       for (let i = 0; i < count; i++) {
-        const span = document.createElement('span');
-        span.className = 'heart-particle';
-        span.textContent = icons[Math.floor(Math.random() * icons.length)];
-        const offsetX = (Math.random() - 0.5) * 44;
-        span.style.left = `${x + offsetX}px`;
-        span.style.top = `${y - 10}px`;
-        span.style.animationDelay = `${i * 0.06}s`;
-        document.body.appendChild(span);
-        setTimeout(() => span.remove(), 1100);
+        const el = document.createElement('div');
+        el.className = 'heart-particle';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${x + (Math.random() - 0.5) * 44}px`;
+        el.style.top = `${y + (Math.random() - 0.5) * 20}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 980);
       }
     }
 
     function triggerShutterFlash() {
       const flash = document.getElementById('shutterFlash');
+      if (!flash) return;
       flash.classList.remove('hidden', 'shutter-flash');
       void flash.offsetWidth;
       flash.classList.add('shutter-flash');
@@ -858,172 +763,243 @@
     }
 
     /***********************************************************
-     * 5. 核心時間邏輯：冷卻進度條與 3 小時逾期扣寵物
+     * 3. 音效系統 (Tone.js)
      ***********************************************************/
-    function formatMMSS(ms) {
-      const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
-      return `${m}:${s}`;
+    function playShutterSound() {
+      try {
+        if (typeof Tone === 'undefined') return;
+        const synth = new Tone.Synth({ oscillator: { type: 'triangle' } }).toDestination();
+        synth.triggerAttackRelease('C6', '0.06', undefined, 0.25);
+        setTimeout(() => synth.triggerAttackRelease('G6', '0.09', undefined, 0.2), 70);
+      } catch (e) {}
     }
 
-    function formatHHMMSS(ms) {
-      const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
+    function playPatSound() {
+      try {
+        if (typeof Tone === 'undefined') return;
+        const synth = new Tone.Synth({ oscillator: { type: 'sine' } }).toDestination();
+        synth.triggerAttackRelease('E5', '0.08', undefined, 0.18);
+      } catch (e) {}
     }
 
-    function formatDateTime(ts) {
-      if (!ts) return '尚未拍照';
-      const d = new Date(ts);
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      const mo = d.getMonth() + 1;
-      const da = d.getDate();
-      return `${mo}/${da} ${hh}:${mm}`;
-    }
-
-    function checkPenalty() {
-      if (!state.lastPhotoTime) return;
-      const now = Date.now();
-      const elapsed = now - state.lastPhotoTime;
-
-      if (elapsed >= PENALTY_MS) {
-        const penaltyCount = Math.floor(elapsed / PENALTY_MS);
-        let removedCount = 0;
-
-        for (let i = 0; i < penaltyCount; i++) {
-          if (state.pets.length > 0) {
-            state.pets.pop(); // 扣除一隻寵物
-            removedCount++;
-          }
-        }
-
-        state.lastPhotoTime = now - (elapsed % PENALTY_MS);
-        saveState();
-        renderZoo();
-
-        if (removedCount > 0) {
-          showToast(
-            `😢 太久沒拍照了，有 ${removedCount} 隻小動物去別的動物園玩了…快拍張照陪牠們吧！`,
-            'danger'
-          );
-        } else {
-          showToast('⏰ 超過 3 小時沒拍照囉！目前園區沒有動物可以離開，快拍一張迎接新夥伴！', 'warning');
-        }
+    /***********************************************************
+     * 4. 資料儲存與讀取 (localStorage)
+     ***********************************************************/
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('無法儲存至 localStorage:', e);
       }
     }
 
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.pets)) {
+            state = {
+              pets: parsed.pets,
+              lastPhotoTime: parsed.lastPhotoTime || Date.now(),
+              cooldownEnd: parsed.cooldownEnd || null,
+              totalPhotos: parsed.totalPhotos || 0
+            };
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('讀取存檔失敗，使用預設動物園:', e);
+      }
+
+      // 初次進入：貼心贈送 4 隻可愛迎賓夥伴
+      const now = Date.now();
+      state = {
+        pets: [
+          { uid: generateUid(), speciesId: 'capybara', adoptedAt: now, photoDataUrl: null, pats: 2, growthBonus: 0, detectReason: null },
+          { uid: generateUid(), speciesId: 'redpanda', adoptedAt: now, photoDataUrl: null, pats: 1, growthBonus: 0, detectReason: null },
+          { uid: generateUid(), speciesId: 'penguin',  adoptedAt: now, photoDataUrl: null, pats: 1, growthBonus: 0, detectReason: null },
+          { uid: generateUid(), speciesId: 'alpaca',   adoptedAt: now, photoDataUrl: null, pats: 0, growthBonus: 0, detectReason: null },
+        ],
+        lastPhotoTime: now,
+        cooldownEnd: null,
+        totalPhotos: 0
+      };
+      saveState();
+    }
+
+    /***********************************************************
+     * 5. 雙重倒數計時器與逾期扣寵物機制
+     ***********************************************************/
     function updateTimersUI() {
       const now = Date.now();
 
-      // --- 更新 10 分鐘拍照冷卻按鈕與進度條 ---
-      const openCameraBtn = document.getElementById('openCameraBtn');
-      const cameraBtnText = document.getElementById('cameraBtnText');
-      const cameraBtnIcon = document.getElementById('cameraBtnIcon');
-      const quickSimBtn = document.getElementById('quickSimBtn');
-      const uploadPhotoLabel = document.getElementById('uploadPhotoLabel');
-      const uploadPhotoInput = document.getElementById('uploadPhotoInput');
-      const cooldownHintText = document.getElementById('cooldownHintText');
-      const cooldownProgressBar = document.getElementById('cooldownProgressBar');
+      // --- A. 3 小時未拍照扣寵物 ---
+      if (!state.lastPhotoTime) state.lastPhotoTime = now;
+      const elapsed = now - state.lastPhotoTime;
 
-      const cooldownRemaining = state.cooldownEnd ? state.cooldownEnd - now : 0;
-
-      if (cooldownRemaining > 0) {
-        const timeStr = formatMMSS(cooldownRemaining);
-        const readyPct = Math.max(0, Math.min(100, Math.round(((COOLDOWN_MS - cooldownRemaining) / COOLDOWN_MS) * 100)));
-
-        openCameraBtn.disabled = true;
-        quickSimBtn.disabled = true;
-        uploadPhotoInput.disabled = true;
-        uploadPhotoLabel.classList.add('opacity-50', 'pointer-events-none');
-        cameraBtnIcon.textContent = '⏳';
-        cameraBtnText.textContent = `冷卻中 (${timeStr})`;
-        cooldownProgressBar.style.width = `${readyPct}%`;
-        cooldownProgressBar.className = 'h-full rounded-full transition-all duration-500 bg-amber-400';
-        cooldownHintText.textContent = `休息一下～還有 ${timeStr} 就可以再拍下一張囉！`;
-        cooldownHintText.className = 'text-xs text-center font-bold text-amber-700';
-      } else {
-        openCameraBtn.disabled = false;
-        quickSimBtn.disabled = false;
-        uploadPhotoInput.disabled = false;
-        uploadPhotoLabel.classList.remove('opacity-50', 'pointer-events-none');
-        cameraBtnIcon.textContent = '📷';
-        cameraBtnText.textContent = '開啟相機拍照';
-        cooldownProgressBar.style.width = '100%';
-        cooldownProgressBar.className = 'h-full rounded-full transition-all duration-500 bg-emerald-500';
-        cooldownHintText.textContent = '✅ 現在可以拍照！拍完一張立即獲得隨機可愛動物';
-        cooldownHintText.className = 'text-xs text-center font-bold text-emerald-700';
+      if (elapsed >= PENALTY_MS && state.pets.length > 0) {
+        const removed = state.pets.pop();
+        const sp = getSpecies(removed.speciesId);
+        state.lastPhotoTime = now;
+        saveState();
+        renderZoo();
+        showToast(`😢 超過 3 小時沒有拍照，「${sp.name}」跑去別的動物園玩了…`, 'danger');
       }
 
-      // --- 更新 3 小時活力 / 飢餓倒數 ---
-      checkPenalty();
+      const remainingVitality = Math.max(0, PENALTY_MS - (now - state.lastPhotoTime));
+      const vitalityPct = Math.round((remainingVitality / PENALTY_MS) * 100);
 
       const timerText = document.getElementById('vitalityTimerText');
       const statusLabel = document.getElementById('vitalityStatusLabel');
       const progressBar = document.getElementById('vitalityProgressBar');
-      const percentText = document.getElementById('vitalityPercentText');
       const lastPhotoText = document.getElementById('lastPhotoTimeText');
+      const percentText = document.getElementById('vitalityPercentText');
 
-      lastPhotoText.textContent = formatDateTime(state.lastPhotoTime);
-
-      if (!state.lastPhotoTime) {
-        timerText.textContent = '03:00:00';
-        progressBar.style.width = '100%';
-        progressBar.className = 'h-full rounded-full transition-all duration-500 bg-emerald-500';
-        percentText.textContent = '100%';
-        return;
+      if (timerText) timerText.textContent = formatDuration(remainingVitality);
+      if (lastPhotoText) lastPhotoText.textContent = formatDateTime(state.lastPhotoTime);
+      if (percentText) percentText.textContent = `${vitalityPct}%`;
+      if (progressBar) {
+        progressBar.style.width = `${vitalityPct}%`;
+        progressBar.className = 'h-full rounded-full transition-all duration-500 ' + (
+          vitalityPct > 50 ? 'bg-emerald-500' :
+          vitalityPct > 20 ? 'bg-amber-400' : 'bg-rose-500'
+        );
+      }
+      if (statusLabel) {
+        statusLabel.textContent =
+          vitalityPct > 50 ? '活力滿滿 ☀️' :
+          vitalityPct > 20 ? '有點想你了 🌤️' : '快拍張照陪牠們！⚠️';
       }
 
-      const elapsed = Math.max(0, now - state.lastPhotoTime);
-      const remaining = Math.max(0, PENALTY_MS - elapsed);
-      const ratio = Math.max(0, Math.min(1, remaining / PENALTY_MS));
-      const pct = Math.round(ratio * 100);
+      // --- B. 10 分鐘拍照冷卻 ---
+      const remainingCooldown = state.cooldownEnd ? Math.max(0, state.cooldownEnd - now) : 0;
+      const isCooling = remainingCooldown > 0;
+      const cooldownPct = isCooling ? Math.round(((COOLDOWN_MS - remainingCooldown) / COOLDOWN_MS) * 100) : 100;
 
-      timerText.textContent = formatHHMMSS(remaining);
-      progressBar.style.width = `${pct}%`;
-      percentText.textContent = `${pct}%`;
+      const openBtn = document.getElementById('openCameraBtn');
+      const btnText = document.getElementById('cameraBtnText');
+      const simBtn = document.getElementById('quickSimBtn');
+      const cooldownBar = document.getElementById('cooldownProgressBar');
+      const cooldownHint = document.getElementById('cooldownHintText');
 
-      if (ratio > 0.5) {
-        progressBar.className = 'h-full rounded-full transition-all duration-500 bg-emerald-500';
-        timerText.className = 'font-display text-2xl sm:text-3xl font-black text-emerald-700 tracking-wider bg-emerald-50 border-2 border-emerald-200 px-3 py-1.5 rounded-2xl';
-        statusLabel.textContent = '活力滿滿 ☀️';
-        statusLabel.className = 'text-xs font-bold text-emerald-600 mt-1';
-      } else if (ratio > 0.2) {
-        progressBar.className = 'h-full rounded-full transition-all duration-500 bg-amber-400';
-        timerText.className = 'font-display text-2xl sm:text-3xl font-black text-amber-700 tracking-wider bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-2xl';
-        statusLabel.textContent = '有點餓了 🌤️';
-        statusLabel.className = 'text-xs font-bold text-amber-600 mt-1';
-      } else {
-        progressBar.className = 'h-full rounded-full transition-all duration-500 bg-rose-500 animate-pulse';
-        timerText.className = 'font-display text-2xl sm:text-3xl font-black text-rose-700 tracking-wider bg-rose-50 border-2 border-rose-300 px-3 py-1.5 rounded-2xl';
-        statusLabel.textContent = '警告！快拍照留住牠 🚨';
-        statusLabel.className = 'text-xs font-bold text-rose-600 mt-1';
+      if (openBtn) openBtn.disabled = isCooling;
+      if (simBtn) simBtn.disabled = isCooling;
+      if (btnText) btnText.textContent = isCooling ? `冷卻中 (${formatDuration(remainingCooldown)})` : '開啟相機拍照';
+      if (cooldownBar) {
+        cooldownBar.style.width = `${cooldownPct}%`;
+        cooldownBar.className = 'h-full rounded-full transition-all duration-500 ' + (isCooling ? 'bg-amber-400' : 'bg-emerald-500');
+      }
+      if (cooldownHint) {
+        cooldownHint.textContent = isCooling
+          ? `⏳ 休息一下，還有 ${formatDuration(remainingCooldown)} 可以再次拍照`
+          : '✅ 現在可以拍照！拍完一張立即偵測並迎接新動物';
+        cooldownHint.className = `text-xs text-center font-bold ${isCooling ? 'text-amber-700' : 'text-emerald-700'}`;
       }
     }
 
     /***********************************************************
-     * 6. 領養寵物與渲染園區
+     * 6. 智慧照片動物偵測、寵物成長系統與渲染園區
      ***********************************************************/
-    function adoptRandomPet(photoDataUrl = null, countAsPhoto = true) {
+    // 計算寵物隨時間長大的階段與縮放倍率
+    function getGrowthStage(pet) {
+      const ageMs = Math.max(0, Date.now() - (pet.adoptedAt || Date.now()));
+      const ageMin = ageMs / (60 * 1000);
+      const bonus = pet.growthBonus || 0;
+      const effectiveLevel = (
+        ageMin >= 180 ? 4 :
+        ageMin >= 60  ? 3 :
+        ageMin >= 15  ? 2 :
+        ageMin >= 3   ? 1 : 0
+      ) + bonus;
+      const lv = Math.min(4, effectiveLevel);
+
+      const stages = [
+        { lv: 0, label: '🍼 寶寶',       scale: 0.78, walkerScale: 0.78, badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
+        { lv: 1, label: '🌱 幼年',       scale: 0.92, walkerScale: 0.92, badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        { lv: 2, label: '🍀 少年',       scale: 1.05, walkerScale: 1.08, badgeClass: 'bg-lime-50 text-lime-800 border-lime-300' },
+        { lv: 3, label: '🌟 成年',       scale: 1.18, walkerScale: 1.24, badgeClass: 'bg-amber-50 text-amber-800 border-amber-300' },
+        { lv: 4, label: '👑 傳奇大隻佬', scale: 1.32, walkerScale: 1.42, badgeClass: 'bg-purple-50 text-purple-800 border-purple-300' },
+      ];
+      return stages[lv];
+    }
+
+    // 偵測照片主色調與亮度，智慧配對最像的動物
+    function detectSpeciesFromImage(canvas) {
+      try {
+        const ctx = canvas.getContext('2d');
+        const sample = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let rSum = 0, gSum = 0, bSum = 0, count = 0;
+        const step = 16; // 每隔 4 個像素取樣一次以提升效能
+        for (let i = 0; i < sample.length; i += step) {
+          rSum += sample[i];
+          gSum += sample[i + 1];
+          bSum += sample[i + 2];
+          count++;
+        }
+        const r = rSum / count;
+        const g = gSum / count;
+        const b = bSum / count;
+        const brightness = (r + g + b) / 3;
+
+        let candidates = ['capybara', 'rabbit', 'redpanda'];
+        let reason = '溫潤柔和的氣息';
+
+        if (b > r + 22 && b > g + 10) {
+          candidates = ['penguin', 'otter', 'elephant'];
+          reason = '清涼藍白色調';
+        } else if (g > r + 15 && g > b + 15) {
+          candidates = ['sloth', 'koala', 'meerkat'];
+          reason = '滿滿森林綠意';
+        } else if (r > g + 30 && r > b + 30) {
+          if (brightness > 150) {
+            candidates = ['lion', 'giraffe', 'fennec'];
+            reason = '耀眼暖陽橘黃色';
+          } else {
+            candidates = ['redpanda', 'fennec', 'hedgehog'];
+            reason = '可愛紅棕色調';
+          }
+        } else if (brightness > 205) {
+          candidates = ['alpaca', 'rabbit', 'penguin'];
+          reason = '雲朵般明亮純白';
+        } else if (brightness < 75) {
+          candidates = ['raccoon', 'hedgehog', 'koala'];
+          reason = '神祕深色系';
+        } else if (r > b + 20 && g > b + 10) {
+          candidates = ['capybara', 'hedgehog', 'meerkat'];
+          reason = '療癒大地棕色';
+        }
+
+        const pickedId = candidates[Math.floor(Math.random() * candidates.length)];
+        return { species: getSpecies(pickedId), reason };
+      } catch (e) {
+        const sp = ANIMAL_SPECIES[Math.floor(Math.random() * ANIMAL_SPECIES.length)];
+        return { species: sp, reason: '神秘感應' };
+      }
+    }
+
+    function adoptRandomPet(photoDataUrl = null, countAsPhoto = true, detectedResult = null) {
       const now = Date.now();
-      const species = ANIMAL_SPECIES[Math.floor(Math.random() * ANIMAL_SPECIES.length)];
+      const species = detectedResult && detectedResult.species
+        ? detectedResult.species
+        : ANIMAL_SPECIES[Math.floor(Math.random() * ANIMAL_SPECIES.length)];
+      const detectReason = detectedResult ? detectedResult.reason : null;
 
       const newPet = {
         uid: generateUid(),
         speciesId: species.id,
         adoptedAt: now,
         photoDataUrl: photoDataUrl || null,
-        pats: 0
+        pats: 0,
+        growthBonus: 0,
+        detectReason
       };
 
       state.pets.unshift(newPet);
       state.lastPhotoTime = now;
       if (countAsPhoto) {
         state.totalPhotos = (state.totalPhotos || 0) + 1;
-        state.cooldownEnd = now + COOLDOWN_MS;
+        state.cooldownEnd = null; // 拍照時間無限制
       }
       saveState();
 
@@ -1032,7 +1008,11 @@
       renderZoo();
       updateTimersUI();
       openPetModal(newPet, true);
-      showToast(`🎉 咔嚓！你成功領養了一隻「${species.name}」！`, 'success');
+
+      const toastMsg = detectReason
+        ? `🔍 偵測到「${detectReason}」！超像「${species.name}」，已為您迎接牠！`
+        : `🎉 咔嚓！你成功領養了一隻「${species.name}」！`;
+      showToast(toastMsg, 'success');
     }
 
     function getSpecies(speciesId) {
@@ -1062,6 +1042,7 @@
       emptyState.classList.add('hidden');
       grid.innerHTML = state.pets.map((pet) => {
         const sp = getSpecies(pet.speciesId);
+        const stage = getGrowthStage(pet);
         const photoThumb = pet.photoDataUrl
           ? `<img src="${pet.photoDataUrl}" alt="紀念照" class="w-9 h-9 rounded-lg object-cover border-2 border-white shadow-sm absolute top-2.5 right-2.5" />`
           : `<span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-white/80 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">紀念</span>`;
@@ -1072,12 +1053,15 @@
             class="pet-card grass-fence-card group rounded-2xl p-3.5 text-center cursor-pointer relative shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200"
           >
             ${photoThumb}
-            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto my-2 flex items-center justify-center text-5xl sm:text-6xl select-none group-hover:scale-110 transition-transform animate-float">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto my-2 flex items-center justify-center text-5xl sm:text-6xl select-none transition-transform animate-float" style="transform: scale(${stage.scale});">
               ${sp.emoji}
             </div>
             <div class="font-black text-sm sm:text-base text-zoo-woodDark truncate">${sp.name}</div>
-            <div class="text-[11px] font-medium text-stone-500 mt-0.5">${formatDateTime(pet.adoptedAt)}</div>
-            <div class="mt-2 inline-flex items-center gap-1 bg-white/90 text-pink-600 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-pink-100">
+            <div class="mt-1 inline-block text-[10px] font-black px-2 py-0.5 rounded-full border ${stage.badgeClass}">
+              ${stage.label}
+            </div>
+            <div class="text-[11px] font-medium text-stone-500 mt-1">${formatDateTime(pet.adoptedAt)}</div>
+            <div class="mt-1.5 inline-flex items-center gap-1 bg-white/90 text-pink-600 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-pink-100">
               <span>❤️</span> <span>${pet.pats || 0}</span>
             </div>
           </div>
@@ -1128,14 +1112,21 @@
       }
 
       state.pets.forEach((pet) => {
-        if (walkersMap.has(pet.uid)) return;
+        const stage = getGrowthStage(pet);
+        if (walkersMap.has(pet.uid)) {
+          // 即時更新散步區動物的成長體型！
+          const existing = walkersMap.get(pet.uid);
+          existing.scale = stage.walkerScale;
+          existing.spriteEl.style.fontSize = `${2.6 * stage.walkerScale}rem`;
+          return;
+        }
         const sp = getSpecies(pet.speciesId);
 
         const el = document.createElement('div');
         el.className = 'walker-pet walker-spawn';
         el.innerHTML = `
           <div class="walker-inner flex flex-col items-center">
-            <div class="walker-sprite text-4xl sm:text-5xl leading-none drop-shadow-md transition-transform duration-150">
+            <div class="walker-sprite leading-none drop-shadow-md transition-transform duration-150" style="font-size: ${2.6 * stage.walkerScale}rem;">
               ${sp.emoji}
             </div>
             <div class="mt-0.5 px-2 py-0.5 rounded-full bg-white/90 border border-zoo-woodLight text-[10px] font-black text-zoo-woodDark shadow-sm whitespace-nowrap">
@@ -1153,6 +1144,7 @@
           uid: pet.uid,
           el,
           spriteEl,
+          scale: stage.walkerScale,
           x: startX,
           y: startY,
           targetX: startX,
@@ -1332,16 +1324,28 @@
     function openPetModal(pet, isNew = false) {
       activeModalPet = pet;
       const sp = getSpecies(pet.speciesId);
+      const stage = getGrowthStage(pet);
 
       document.getElementById('petModalBadge').textContent = isNew ? '🎉 恭喜領養成功' : '🐾 園區夥伴卡片';
       document.getElementById('petModalTitle').textContent = isNew ? '歡迎新夥伴！' : sp.name;
       document.getElementById('petModalEmoji').innerHTML = sp.emoji;
+      document.getElementById('petModalEmoji').style.transform = `scale(${Math.min(1.18, stage.scale)})`;
       document.getElementById('petModalName').textContent = sp.name;
       document.getElementById('petModalSpecies').textContent = sp.trait;
+
+      const detectHint = document.getElementById('petModalDetectHint');
+      if (pet.detectReason) {
+        detectHint.textContent = `🔍 照片偵測結果：${pet.detectReason}`;
+        detectHint.classList.remove('hidden');
+      } else {
+        detectHint.classList.add('hidden');
+      }
+
       document.getElementById('petModalRarity').textContent = sp.rarity;
       document.getElementById('petModalRarity').className =
         `absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-black px-3 py-0.5 rounded-full border-2 border-white shadow-sm text-white ${sp.color}`;
       document.getElementById('petModalTime').textContent = formatDateTime(pet.adoptedAt);
+      document.getElementById('petModalStage').textContent = stage.label;
       document.getElementById('petModalOkBtn').textContent = isNew ? '開心收進園區' : '關閉卡片';
 
       const photoImg = document.getElementById('petModalPhoto');
@@ -1421,8 +1425,9 @@
       ctx.drawImage(video, 0, 0, targetW, targetH);
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      const detected = detectSpeciesFromImage(canvas);
       closeCameraModal();
-      adoptRandomPet(dataUrl);
+      adoptRandomPet(dataUrl, true, detected);
     }
 
     function handleUploadPhoto(event) {
@@ -1441,7 +1446,8 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, targetW, targetH);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          adoptRandomPet(dataUrl);
+          const detected = detectSpeciesFromImage(canvas);
+          adoptRandomPet(dataUrl, true, detected);
         };
         img.onerror = function () {
           adoptRandomPet(null);
@@ -1506,6 +1512,15 @@
 
       document.getElementById('devAddPetBtn').addEventListener('click', () => {
         adoptRandomPet(null, false);
+      });
+
+      document.getElementById('devGrowPetsBtn').addEventListener('click', () => {
+        state.pets.forEach(p => {
+          p.growthBonus = Math.min(4, (p.growthBonus || 0) + 1);
+        });
+        saveState();
+        renderZoo();
+        showToast('🌱 施展了成長魔法！園區裡的所有動物都長大一階段囉！', 'success');
       });
 
       document.getElementById('devSimulateOverdueBtn').addEventListener('click', () => {
