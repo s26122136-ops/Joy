@@ -893,39 +893,43 @@
       if (cooldownHint) {
         cooldownHint.textContent = isCooling
           ? `⏳ 休息一下，還有 ${formatDuration(remainingCooldown)} 可以再次拍照`
-          : '✅ 現在可以拍照！拍完一張立即偵測並迎接新動物';
-        cooldownHint.className = `text-xs text-center font-bold ${isCooling ? 'text-amber-700' : 'text-emerald-700'}`;
+          : '✅ 拍照無限制！隨時可以拍照迎接新動物';
       }
     }
 
     /***********************************************************
-     * 6. 智慧照片動物偵測、寵物成長系統與渲染園區
+     * 6. 寵物成長階段與照片動物偵測
      ***********************************************************/
-    // 計算寵物隨時間長大的階段與縮放倍率
     function getGrowthStage(pet) {
-      const ageMs = Math.max(0, Date.now() - (pet.adoptedAt || Date.now()));
-      const ageMin = ageMs / (60 * 1000);
-      const bonus = pet.growthBonus || 0;
-      const effectiveLevel = (
-        ageMin >= 180 ? 4 :
-        ageMin >= 60  ? 3 :
-        ageMin >= 15  ? 2 :
-        ageMin >= 3   ? 1 : 0
-      ) + bonus;
-      const lv = Math.min(4, effectiveLevel);
+      const hoursAlive = Math.max(0, (Date.now() - (pet.adoptedAt || Date.now())) / (1000 * 60 * 60));
+      const bonusHours = (pet.growthBonus || 0) * 18; // 測試按鈕每點一次等效經過 18 小時
+      const totalHours = hoursAlive + bonusHours;
 
-      const stages = [
-        { lv: 0, label: '🍼 寶寶',       scale: 0.78, walkerScale: 0.78, badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
-        { lv: 1, label: '🌱 幼年',       scale: 0.92, walkerScale: 0.92, badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-        { lv: 2, label: '🍀 少年',       scale: 1.05, walkerScale: 1.08, badgeClass: 'bg-lime-50 text-lime-800 border-lime-300' },
-        { lv: 3, label: '🌟 成年',       scale: 1.18, walkerScale: 1.24, badgeClass: 'bg-amber-50 text-amber-800 border-amber-300' },
-        { lv: 4, label: '👑 傳奇大隻佬', scale: 1.32, walkerScale: 1.42, badgeClass: 'bg-purple-50 text-purple-800 border-purple-300' },
-      ];
-      return stages[lv];
+      // 依領養時間「連續平滑」慢慢長大（0 小時 → 72 小時達到最大體型，之後維持在傳奇大隻佬）
+      const growthProgress = Math.min(1, totalHours / 72);
+      const scale = Number((0.78 + growthProgress * 0.48).toFixed(3));       // 卡片體型：0.78 → 1.26
+      const walkerScale = Number((0.72 + growthProgress * 0.68).toFixed(3)); // 散步區體型：0.72 → 1.40
+
+      let stage = { label: '🥚 寶寶', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' };
+      if (totalHours >= 72) {
+        stage = { label: '👑 傳奇大隻佬', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' };
+      } else if (totalHours >= 24) {
+        stage = { label: '🌟 成年', badgeClass: 'bg-orange-50 text-orange-700 border-orange-200' };
+      } else if (totalHours >= 6) {
+        stage = { label: '🌿 少年', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
+      } else if (totalHours >= 1) {
+        stage = { label: '🐣 幼年', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      }
+
+      return { ...stage, scale, walkerScale, growthPct: Math.round(growthProgress * 100) };
     }
 
-    // 偵測照片主色調與亮度，智慧配對最像的動物
+    // 偵測照片主色調與亮度，智慧配對最像的動物（自動避開已擁有的重複動物）
     function detectSpeciesFromImage(canvas) {
+      const ownedIds = new Set(state.pets.map(p => p.speciesId));
+      const allUnowned = ANIMAL_SPECIES.filter(s => !ownedIds.has(s.id));
+      if (allUnowned.length === 0) return null;
+
       try {
         const ctx = canvas.getContext('2d');
         const sample = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -970,19 +974,46 @@
           reason = '療癒大地棕色';
         }
 
-        const pickedId = candidates[Math.floor(Math.random() * candidates.length)];
-        return { species: getSpecies(pickedId), reason };
+        // 優先從符合色系且「尚未擁有」的動物中挑選
+        const availableCandidates = candidates.filter(id => !ownedIds.has(id));
+        if (availableCandidates.length > 0) {
+          const pickedId = availableCandidates[Math.floor(Math.random() * availableCandidates.length)];
+          return { species: getSpecies(pickedId), reason };
+        }
+
+        // 若該色系動物已全部擁有，則改從尚未擁有的其他動物中挑選
+        const fallbackSp = allUnowned[Math.floor(Math.random() * allUnowned.length)];
+        return { species: fallbackSp, reason: `${reason}（已為您配對尚未擁有的新夥伴）` };
       } catch (e) {
-        const sp = ANIMAL_SPECIES[Math.floor(Math.random() * ANIMAL_SPECIES.length)];
+        const sp = allUnowned[Math.floor(Math.random() * allUnowned.length)];
         return { species: sp, reason: '神秘感應' };
       }
     }
 
     function adoptRandomPet(photoDataUrl = null, countAsPhoto = true, detectedResult = null) {
       const now = Date.now();
-      const species = detectedResult && detectedResult.species
+      const ownedIds = new Set(state.pets.map(p => p.speciesId));
+      const availableSpecies = ANIMAL_SPECIES.filter(s => !ownedIds.has(s.id));
+
+      // 若 15 種動物已全部收集完畢，不再重複領養，並更新拍照時間
+      if (availableSpecies.length === 0) {
+        state.lastPhotoTime = now;
+        if (countAsPhoto) {
+          state.totalPhotos = (state.totalPhotos || 0) + 1;
+          state.cooldownEnd = null;
+        }
+        saveState();
+        triggerShutterFlash();
+        playShutterSound();
+        updateTimersUI();
+        renderZoo();
+        showToast('🏆 太厲害了！你已經收集完所有 15 種不重複的動物囉！', 'info');
+        return;
+      }
+
+      const species = (detectedResult && detectedResult.species && !ownedIds.has(detectedResult.species.id))
         ? detectedResult.species
-        : ANIMAL_SPECIES[Math.floor(Math.random() * ANIMAL_SPECIES.length)];
+        : availableSpecies[Math.floor(Math.random() * availableSpecies.length)];
       const detectReason = detectedResult ? detectedResult.reason : null;
 
       const newPet = {
