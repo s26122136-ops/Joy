@@ -507,13 +507,10 @@
       <div class="card locked">
         <span class="lock-icon">🔒</span>
         <span class="title">Week 15 - 未解鎖</span>
-      </div>
-      <div class="card">
-        <span class="unlock-icon">🔓</span>
-        <span class="title">Week 16 - 已解鎖</span>
-      </div>
-    </main>
-
+      <a href="w16/index.html" class="card unlocked">
+        <span class="week-tag">Week 16</span>
+        <span class="title">咔嚓！快樂動物園</span>
+      </a>
   <!-- =========================================================================
        視圖二：作業七 - SnapMap 好友自拍足跡地圖（預設隱藏，點擊 Week 7 開啟）
        ========================================================================= -->
