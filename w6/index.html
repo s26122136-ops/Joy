@@ -1,666 +1,1527 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>選擇障礙終結者｜拍照二選一 PK 賽</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咔嚓！快樂動物園 - 拍照養寵物</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Noto Sans TC & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Tone.js for cute camera & pet sound effects (no external audio URLs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Fredoka"', 'sans-serif'],
+            display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            zoo: {
+              grass: '#e8f5e9',
+              leaf: '#4caf50',
+              leafDark: '#2e7d32',
+              wood: '#8d6e63',
+              woodDark: '#5d4037',
+              woodLight: '#d7ccc8',
+              sun: '#ffca28',
+              sunLight: '#fff8e1',
+              cream: '#fdfbf7',
+            }
+          },
+          boxShadow: {
+            'wood': '0 6px 0 0 #5d4037, 0 12px 20px -6px rgba(93, 64, 55, 0.35)',
+            'wood-sm': '0 4px 0 0 #5d4037',
+            'leaf': '0 5px 0 0 #2e7d32, 0 10px 15px -3px rgba(46, 125, 50, 0.3)',
+            'sun': '0 5px 0 0 #f57f17, 0 10px 15px -3px rgba(245, 127, 23, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
+    /* 柔和的草地圓點背景 */
     body {
-      font-family: 'Noto Sans TC', sans-serif;
-      background-color: #FEF08A;
-      background-image: radial-gradient(#FACC15 2px, transparent 2px);
-      background-size: 24px 24px;
+      background-color: #eef7e8;
+      background-image:
+        radial-gradient(#c8e6c9 2px, transparent 2px),
+        radial-gradient(#dcedc8 2px, #eef7e8 2px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
     }
-    .brutal-box {
-      border: 4px solid #18181B;
-      box-shadow: 6px 6px 0px #18181B;
-      transition: all 0.15s ease;
+
+    /* 木質條紋效果 */
+    .wood-plank {
+      background: linear-gradient(180deg, #a1887f 0%, #8d6e63 50%, #795548 100%);
+      border: 3px solid #5d4037;
     }
-    .brutal-btn:active {
-      transform: translate(4px, 4px);
-      box-shadow: 2px 2px 0px #18181B;
+
+    /* 可愛動物浮動動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
-    .vs-badge {
-      animation: bounce-slow 2s infinite;
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
     }
-    @keyframes bounce-slow {
-      0%, 100% { transform: translateY(-5%) rotate(-6deg); }
-      50% { transform: translateY(5%) rotate(6deg); }
+
+    /* 點擊摸摸愛心飄浮動畫 */
+    @keyframes heartPop {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -20%) scale(0.6) rotate(-10deg);
+      }
+      50% {
+        opacity: 1;
+        transform: translate(-50%, -120%) scale(1.25) rotate(8deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -210%) scale(1.1) rotate(-5deg);
+      }
+    }
+    .heart-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-size: 1.75rem;
+      animation: heartPop 0.95s ease-out forwards;
+    }
+
+    /* 快門閃光效果 */
+    @keyframes flashShutter {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .shutter-flash {
+      animation: flashShutter 0.45s ease-out forwards;
+    }
+
+    /* 彈窗進場動畫 */
+    @keyframes modalIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 按鈕按下回饋 */
+    .btn-bounce:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.25) !important;
+    }
+
+    /* 草地柵欄裝飾底紋 */
+    .grass-fence-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f5fbf2 75%, #dcf2d2 100%);
+      border: 3px solid #c5e1a5;
+    }
+
+    /* ==================== 生態散步區專屬樣式 ==================== */
+    .eco-meadow {
+      background:
+        linear-gradient(180deg, #bfe9ff 0%, #e0f5ff 26%, #a8e07c 26.5%, #8fd160 58%, #77be4a 100%);
+      border: 4px solid #5d4037;
+      box-shadow: inset 0 -10px 0 0 rgba(46, 125, 50, 0.22), 0 8px 20px -6px rgba(93, 64, 55, 0.28);
+    }
+
+    .eco-fence-top {
+      background: repeating-linear-gradient(
+        90deg,
+        #8d6e63 0px,
+        #8d6e63 14px,
+        transparent 14px,
+        transparent 44px
+      );
+      border-top: 5px solid #6d4c41;
+      border-bottom: 5px solid #6d4c41;
+    }
+
+    .eco-pond {
+      background: radial-gradient(ellipse at 35% 35%, #81d4fa 0%, #29b6f6 65%, #0288d1 100%);
+      border: 4px solid #b0bec5;
+      box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.45), 0 4px 0 rgba(46, 125, 50, 0.25);
+    }
+
+    /* 散步動物實體 */
+    .walker-pet {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: filter 0.15s ease;
+    }
+    .walker-pet:hover {
+      filter: brightness(1.06);
+      z-index: 60 !important;
+    }
+
+    /* 走路上下彈跳 */
+    @keyframes walkHop {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-7px) rotate(-4deg); }
+      75% { transform: translateY(-7px) rotate(4deg); }
+    }
+    .walker-sprite.is-walking {
+      animation: walkHop 0.48s ease-in-out infinite;
+    }
+
+    /* 點擊開心大跳躍 */
+    @keyframes happyJump {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-22px) scale(1.18); }
+      65% { transform: translateY(-6px) scale(0.95); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .walker-sprite.is-jumping {
+      animation: happyJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 新動物蹦出進場 */
+    @keyframes spawnBounce {
+      0% { transform: scale(0) translateY(-30px); opacity: 0; }
+      65% { transform: scale(1.22) translateY(0); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .walker-spawn {
+      animation: spawnBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 可愛對話氣泡 */
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.75); }
+      15% { opacity: 1; transform: translate(-50%, -2px) scale(1.05); }
+      25% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.9); }
+    }
+    .speech-bubble {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: bubblePop 2.2s ease-out forwards;
+      z-index: 90;
+    }
+
+    /* 投餵點心掉落 */
+    @keyframes snackDrop {
+      0% { opacity: 0; transform: translate(-50%, -46px) scale(0.5); }
+      60% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); }
+      80% { transform: translate(-50%, -12px) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+    }
+    .meadow-snack {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.65rem;
+      z-index: 12;
+      animation: snackDrop 0.42s ease-out forwards;
+      filter: drop-shadow(0 3px 2px rgba(0,0,0,0.22));
     }
   </style>
 </head>
-<body class="min-h-screen text-zinc-900 pb-12 relative">
+<body class="min-h-screen text-stone-800 antialiased pb-14">
 
-  <!-- 頂部導覽與隱藏彩蛋 -->
-  <header class="bg-pink-500 border-b-4 border-zinc-900 py-4 px-4 sticky top-0 z-40">
-    <div class="max-w-xl mx-auto flex justify-between items-center">
-      <div onclick="goHome()" class="cursor-pointer flex items-center gap-2">
-        <span class="text-3xl">🤡</span>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-black text-white tracking-wider drop-shadow-[2px_2px_0_#18181B]">
-            選擇障礙救星
-          </h1>
-          <p class="text-xs font-bold text-yellow-200">拍下去就對了，別再問「隨便」！</p>
+  <!-- 快門閃光遮罩 -->
+  <div id="shutterFlash" class="fixed inset-0 bg-white z-[999] pointer-events-none hidden"></div>
+
+  <!-- 頂部通知 Toast 容器 -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[150] flex flex-col items-center gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- 主容器 -->
+  <div class="max-w-5xl mx-auto px-4 pt-5 sm:pt-8 space-y-6">
+
+    <!-- ==================== 1. 動物園招牌標題列 ==================== -->
+    <header class="wood-plank rounded-3xl p-4 sm:p-6 shadow-wood relative overflow-hidden">
+      <!-- 裝飾小樹葉 -->
+      <span class="absolute -top-2 -left-1 text-3xl sm:text-4xl opacity-90 select-none rotate-[-20deg]">🌿</span>
+      <span class="absolute -bottom-2 right-2 text-3xl sm:text-4xl opacity-80 select-none rotate-[15deg]">🍃</span>
+
+      <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 bg-zoo-sun rounded-2xl border-4 border-zoo-woodDark flex items-center justify-center text-3xl sm:text-4xl shadow-inner shrink-0">
+            🦁
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-amber-50 tracking-wide drop-shadow-[0_2px_0_rgba(93,64,55,1)]">
+              咔嚓！快樂動物園
+            </h1>
+            <p class="text-xs sm:text-sm text-amber-100/95 font-medium mt-0.5">
+              每 10 分鐘拍照領養新夥伴・記得 3 小時內要拍照陪牠們喔！
+            </p>
+          </div>
+        </div>
+
+        <!-- 數據徽章區：擁有動物數量 & 累計拍照次數 -->
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- 累計拍照次數徽章 -->
+          <div class="bg-amber-50 border-4 border-zoo-woodDark rounded-2xl px-4 py-2 flex items-center gap-2.5 shadow-inner">
+            <span class="text-2xl sm:text-3xl">📸</span>
+            <div class="leading-tight">
+              <div class="text-[11px] font-bold text-zoo-wood">累計拍照</div>
+              <div class="text-xl sm:text-2xl font-black text-amber-600 font-display">
+                <span id="totalPhotosBadge">0</span> <span class="text-xs font-bold text-stone-600">張</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 寵物總數徽章 -->
+          <div class="bg-zoo-cream border-4 border-zoo-woodDark rounded-2xl px-4 py-2 flex items-center gap-2.5 shadow-inner">
+            <span class="text-2xl sm:text-3xl">🐾</span>
+            <div class="leading-tight">
+              <div class="text-[11px] font-bold text-zoo-wood">擁有動物</div>
+              <div class="text-xl sm:text-2xl font-black text-zoo-leafDark font-display">
+                <span id="petCountBadge">0</span> <span class="text-xs font-bold text-stone-600">隻</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. 狀態儀表板 + 拍照行動區 ==================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- 左側：活力倒數計時與進度條（3小時未拍照扣寵物） -->
+      <div class="lg:col-span-7 bg-zoo-cream border-4 border-zoo-woodLight rounded-3xl p-5 shadow-md flex flex-col justify-between gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full mb-2">
+              <span>⏰</span> 園區活力 / 飢餓守護
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-zoo-woodDark">
+              距離動物離開倒數
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
+              超過 3 小時（180 分鐘）未拍照，將有一隻小動物去別的動物園玩。
+            </p>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="vitalityTimerText" class="font-display text-2xl sm:text-3xl font-black text-emerald-700 tracking-wider bg-emerald-50 border-2 border-emerald-200 px-3 py-1.5 rounded-2xl">
+              03:00:00
+            </div>
+            <div id="vitalityStatusLabel" class="text-xs font-bold text-emerald-600 mt-1">
+              活力滿滿 ☀️
+            </div>
+          </div>
+        </div>
+
+        <!-- 視覺化活力進度條 -->
+        <div class="space-y-2">
+          <div class="w-full h-5 bg-stone-200 rounded-full overflow-hidden p-1 border border-stone-300">
+            <div id="vitalityProgressBar" class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: 100%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>上次拍照：<strong id="lastPhotoTimeText" class="text-stone-700">尚未拍照</strong></span>
+            <span id="vitalityPercentText" class="font-bold">100%</span>
+          </div>
         </div>
       </div>
 
-      <!-- 隱藏管理員開票彩蛋 -->
-      <button id="secretAdminBtn" onclick="triggerSecretReveal()" title="神秘香蕉"
-        class="text-2xl opacity-60 hover:opacity-100 hover:scale-125 transition transform select-none p-1">
-        🍌
-      </button>
-    </div>
-  </header>
+      <!-- 右側：拍照領養控制台（10分鐘冷卻 + 進度條） -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-emerald-50 to-amber-50 border-4 border-emerald-200 rounded-3xl p-5 shadow-md flex flex-col justify-between gap-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-1.5">
+              <span>📸</span> 拍照領養站
+            </div>
+            <h2 class="text-lg font-black text-emerald-900">領養新的小夥伴</h2>
+          </div>
+          <div class="text-4xl animate-float select-none">🎁</div>
+        </div>
 
-  <!-- 全域 Loading 遮罩 -->
-  <div id="loadingOverlay" class="hidden fixed inset-0 bg-zinc-900/80 z-50 flex flex-col items-center justify-center p-4 text-center">
-    <div class="bg-white brutal-box rounded-2xl p-6 max-w-xs w-full">
-      <div class="text-5xl animate-spin mb-4">🌀</div>
-      <h3 id="loadingTitle" class="text-xl font-black mb-1">正在召喚雲端小精靈...</h3>
-      <p id="loadingSub" class="text-sm font-bold text-zinc-500">照片傳送中，請勿拍打螢幕</p>
+        <!-- 主要拍照按鈕 -->
+        <div class="space-y-2.5">
+          <button
+            id="openCameraBtn"
+            class="btn-bounce w-full py-3.5 px-5 rounded-2xl font-black text-base sm:text-lg text-white bg-zoo-leaf hover:bg-emerald-600 border-2 border-zoo-leafDark shadow-leaf transition-all flex items-center justify-center gap-2 disabled:bg-stone-300 disabled:border-stone-400 disabled:text-stone-600 disabled:shadow-none disabled:cursor-not-allowed"
+          >
+            <span id="cameraBtnIcon" class="text-xl">📷</span>
+            <span id="cameraBtnText">開啟相機拍照</span>
+          </button>
+
+          <!-- 輔助按鈕：上傳照片 & 模擬快門拍照 -->
+          <div class="flex items-center gap-2">
+            <label for="uploadPhotoInput" id="uploadPhotoLabel" class="flex-1 cursor-pointer text-center py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-amber-50 text-zoo-woodDark border-2 border-zoo-woodLight transition-colors flex items-center justify-center gap-1.5">
+              <span>🖼️</span> 上傳照片領養
+            </label>
+            <input type="file" id="uploadPhotoInput" accept="image/*" class="hidden" />
+
+            <button
+              id="quickSimBtn"
+              class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-zoo-sunLight hover:bg-amber-100 text-amber-900 border-2 border-amber-300 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span>✨</span> 模擬快門拍照
+            </button>
+          </div>
+        </div>
+
+        <!-- 拍照冷卻進度條 -->
+        <div class="space-y-1">
+          <div class="w-full h-3 bg-stone-200/90 rounded-full overflow-hidden p-0.5 border border-stone-300">
+            <div id="cooldownProgressBar" class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: 100%;"></div>
+          </div>
+          <p id="cooldownHintText" class="text-xs text-center font-bold text-emerald-700">
+            ✅ 現在可以拍照！拍完一張立即獲得隨機可愛動物
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 動物園展示區（我的園區列表） ==================== -->
+    <section class="bg-zoo-cream border-4 border-zoo-woodLight rounded-3xl p-5 sm:p-6 shadow-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-3 border-b-2 border-dashed border-zoo-woodLight">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl sm:text-3xl">🌳</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-zoo-woodDark">我的快樂園區</h2>
+            <p class="text-xs sm:text-sm text-stone-500">點擊小動物卡片可以摸摸牠、給牠愛心，或查看領養證書喔！</p>
+          </div>
+        </div>
+        <div class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full self-start sm:self-auto">
+          已收集圖鑑：<span id="speciesCollectedText">0 / 13</span>
+        </div>
+      </div>
+
+      <!-- 寵物網格容器 -->
+      <div id="zooGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <!-- 由 JavaScript 動態渲染 -->
+      </div>
+
+      <!-- 空園區提示 -->
+      <div id="emptyZooState" class="hidden text-center py-12 px-4">
+        <div class="text-6xl mb-3 opacity-80">🏡</div>
+        <h3 class="text-lg font-black text-zoo-woodDark mb-1">園區目前空空的耶！</h3>
+        <p class="text-sm text-stone-500 max-w-sm mx-auto">
+          快點擊上方「開啟相機拍照」或「模擬快門拍照」，迎接你的第一隻可愛動物夥伴吧！
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 動物園生態散步區（動態互動區域） ==================== -->
+    <section class="bg-zoo-cream border-4 border-zoo-woodLight rounded-3xl p-4 sm:p-6 shadow-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl sm:text-3xl">🐾</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-zoo-woodDark">動物園生態散步區</h2>
+            <p class="text-xs sm:text-sm text-stone-500">點擊動物會開心跳躍並說話；點擊草地空白處會掉落小點心吸引牠們跑過來吃！</p>
+          </div>
+        </div>
+        <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-full self-start sm:self-auto">
+          <span>🥕</span> 目前草地有 <span id="walkerCountText" class="font-display font-black text-emerald-700">0</span> 隻動物散步中
+        </div>
+      </div>
+
+      <!-- 2D 草地互動場景 -->
+      <div
+        id="ecoMeadow"
+        class="eco-meadow relative w-full h-[310px] sm:h-[380px] rounded-3xl overflow-hidden cursor-pointer select-none"
+        title="點擊草地投餵點心，或點擊動物互動！"
+      >
+        <!-- 天空裝飾：暖陽與白雲 -->
+        <div class="absolute top-3 right-6 text-4xl sm:text-5xl pointer-events-none select-none animate-float">☀️</div>
+        <div class="absolute top-4 left-[12%] text-3xl sm:text-4xl opacity-90 pointer-events-none select-none">☁️</div>
+        <div class="absolute top-7 left-[48%] text-2xl sm:text-3xl opacity-80 pointer-events-none select-none">☁️</div>
+
+        <!-- 木柵欄邊界 -->
+        <div class="eco-fence-top absolute left-0 right-0 top-[23%] h-7 pointer-events-none opacity-95"></div>
+
+        <!-- 裝飾大樹 -->
+        <div class="absolute top-[10%] left-[2%] sm:left-[3%] text-5xl sm:text-6xl pointer-events-none select-none drop-shadow">🌳</div>
+        <div class="absolute top-[12%] right-[14%] text-4xl sm:text-5xl pointer-events-none select-none drop-shadow">🌲</div>
+        <div class="absolute top-[18%] right-[2%] text-5xl sm:text-6xl pointer-events-none select-none drop-shadow">🌳</div>
+
+        <!-- 石頭小徑裝飾 -->
+        <div class="absolute bottom-[14%] left-[12%] w-10 h-5 rounded-full bg-stone-300/80 border-b-2 border-stone-400 pointer-events-none"></div>
+        <div class="absolute bottom-[20%] left-[24%] w-12 h-6 rounded-full bg-stone-300/75 border-b-2 border-stone-400 pointer-events-none"></div>
+        <div class="absolute bottom-[24%] left-[38%] w-9 h-4 rounded-full bg-stone-300/75 border-b-2 border-stone-400 pointer-events-none"></div>
+        <div class="absolute bottom-[22%] left-[52%] w-11 h-5 rounded-full bg-stone-300/75 border-b-2 border-stone-400 pointer-events-none"></div>
+
+        <!-- 小水池 -->
+        <div class="eco-pond absolute right-[7%] bottom-[10%] w-28 sm:w-36 h-14 sm:h-16 rounded-[50%] pointer-events-none flex items-center justify-center">
+          <span class="text-white/75 text-xs font-bold tracking-widest">∿ ∿</span>
+        </div>
+
+        <!-- 草地花朵裝飾 -->
+        <span class="absolute left-[8%] bottom-[38%] text-lg pointer-events-none select-none">🌼</span>
+        <span class="absolute left-[31%] bottom-[10%] text-base pointer-events-none select-none">🌷</span>
+        <span class="absolute left-[63%] bottom-[42%] text-lg pointer-events-none select-none">🌸</span>
+        <span class="absolute right-[31%] bottom-[12%] text-base pointer-events-none select-none">🌼</span>
+        <span class="absolute left-[18%] bottom-[52%] text-sm pointer-events-none select-none">🌿</span>
+        <span class="absolute right-[24%] bottom-[36%] text-sm pointer-events-none select-none">🍀</span>
+
+        <!-- 點心圖層 -->
+        <div id="meadowSnacksLayer" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- 動物行走圖層 -->
+        <div id="meadowWalkersLayer" class="absolute inset-0"></div>
+
+        <!-- 空園區溫馨提示 -->
+        <div id="meadowEmptyHint" class="hidden absolute inset-0 flex items-center justify-center p-4 pointer-events-none z-20">
+          <div class="bg-white/90 border-2 border-zoo-woodLight rounded-2xl px-5 py-3.5 text-center shadow-md">
+            <div class="text-3xl mb-1">🍃</div>
+            <p class="text-sm font-black text-zoo-woodDark">園區空空的，快去拍張照迎接新動物吧！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 折疊式體驗測試工具（預設收合） ==================== -->
+    <section class="max-w-3xl mx-auto">
+      <details class="group bg-white/90 border-2 border-dashed border-zoo-wood rounded-2xl overflow-hidden shadow-sm">
+        <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between font-bold text-sm text-zoo-woodDark hover:bg-amber-50/60 transition-colors">
+          <span class="flex items-center gap-2">
+            <span>🛠️</span> 體驗測試工具
+          </span>
+          <span class="text-xs text-stone-500 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-dashed border-stone-200 flex flex-wrap items-center justify-center gap-2.5 bg-amber-50/30">
+          <button
+            id="devSkipCooldownBtn"
+            class="btn-bounce px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 transition-colors"
+          >
+            ⏩ 跳過 10 分鐘冷卻
+          </button>
+          <button
+            id="devAddPetBtn"
+            class="btn-bounce px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-emerald-300 transition-colors"
+          >
+            ➕ 一鍵新增測試動物
+          </button>
+          <button
+            id="devSimulateOverdueBtn"
+            class="btn-bounce px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 transition-colors"
+          >
+            ⌛ 模擬超過 3 小時未拍照（扣一隻動物）
+          </button>
+          <button
+            id="devResetZooBtn"
+            class="btn-bounce px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-100 hover:bg-rose-200 text-rose-900 border-2 border-rose-300 transition-colors"
+          >
+            🔄 重置動物園資料
+          </button>
+        </div>
+      </details>
+    </section>
+
+    <footer class="text-center text-xs text-stone-500 pt-2">
+      咔嚓！快樂動物園 © 2026・所有寵物與照片紀錄僅儲存在您的瀏覽器本機空間（localStorage）
+    </footer>
+  </div>
+
+  <!-- ==================== 彈窗 1：相機預覽與拍照視窗 ==================== -->
+  <div id="cameraModal" class="fixed inset-0 bg-stone-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="animate-modal bg-zoo-cream border-4 border-zoo-woodDark rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="wood-plank px-5 py-3 flex items-center justify-between text-amber-50">
+        <div class="font-black text-lg flex items-center gap-2">
+          <span>📷</span> 動物園取景框
+        </div>
+        <button id="closeCameraModalBtn" class="w-8 h-8 rounded-full bg-black/25 hover:bg-black/40 flex items-center justify-center font-bold transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- 影像預覽區 -->
+        <div class="relative rounded-2xl overflow-hidden bg-stone-900 aspect-[4/3] border-4 border-zoo-woodLight flex items-center justify-center">
+          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <canvas id="captureCanvas" class="hidden"></canvas>
+
+          <!-- 取景輔助框 -->
+          <div class="absolute inset-4 border-2 border-white/40 rounded-xl pointer-events-none flex items-end justify-center pb-2">
+            <span class="bg-black/40 text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+              對準喜歡的風景或笑容，咔嚓一聲迎接新動物！
+            </span>
+          </div>
+        </div>
+
+        <!-- 拍照按鈕 -->
+        <div class="flex items-center justify-center gap-3">
+          <button
+            id="takePhotoBtn"
+            class="btn-bounce w-16 h-16 rounded-full bg-zoo-sun hover:bg-amber-400 border-4 border-zoo-woodDark shadow-wood-sm flex items-center justify-center text-3xl"
+            title="拍下照片"
+          >
+            📸
+          </button>
+        </div>
+        <p id="cameraFallbackNotice" class="hidden text-xs text-center text-rose-600 font-bold"></p>
+      </div>
     </div>
   </div>
 
-  <!-- 主容器 -->
-  <main class="max-w-xl mx-auto px-4 pt-6">
-
-    <!-- ==================== 視圖 1：建立新投票 ==================== -->
-    <section id="createView" class="space-y-6">
-      <div class="bg-white brutal-box rounded-2xl p-5">
-        <div class="inline-block bg-cyan-300 border-2 border-zinc-900 px-3 py-1 rounded-full text-xs font-black mb-3">
-          STEP 1：輸入世紀大難題
+  <!-- ==================== 彈窗 2：領養證書 / 查看寵物詳情 ==================== -->
+  <div id="petModal" class="fixed inset-0 bg-stone-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="animate-modal bg-zoo-cream border-4 border-zoo-woodDark rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl">
+      <!-- 證書頂部 -->
+      <div id="petModalHeader" class="bg-gradient-to-r from-emerald-500 to-green-600 px-5 py-4 text-center text-white relative">
+        <button id="closePetModalBtn" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/20 hover:bg-black/35 flex items-center justify-center font-bold">
+          ✕
+        </button>
+        <div id="petModalBadge" class="inline-block bg-white/20 text-xs font-bold px-3 py-0.5 rounded-full mb-1">
+          🎉 領養證書
         </div>
-        <input type="text" id="pollTitle" placeholder="例：午餐吃麥當勞還是便當？這件衣服顯胖嗎？"
-          class="w-full text-lg font-bold p-3 bg-zinc-50 border-3 border-zinc-900 rounded-xl focus:outline-none focus:bg-yellow-50">
+        <h3 id="petModalTitle" class="text-2xl font-black tracking-wide">歡迎新夥伴！</h3>
       </div>
 
-      <!-- 拍照區 A & B -->
-      <div class="bg-white brutal-box rounded-2xl p-5">
-        <div class="flex justify-between items-center mb-3">
-          <span class="bg-lime-300 border-2 border-zinc-900 px-3 py-1 rounded-full text-xs font-black">
-            STEP 2：現拍兩張照 (自動裁成 1:1 正方形)
+      <!-- 證書內容 -->
+      <div class="p-5 text-center space-y-4">
+        <div class="relative inline-block">
+          <div class="w-28 h-28 mx-auto rounded-3xl bg-amber-50 border-4 border-amber-200 flex items-center justify-center text-7xl shadow-inner animate-float" id="petModalEmoji">
+            🦫
+          </div>
+          <span id="petModalRarity" class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-black px-3 py-0.5 rounded-full border-2 border-white shadow-sm bg-yellow-600 text-white">
+            稀有神獸
           </span>
-          <span class="text-xs font-bold text-zinc-400">支援手機相機/相簿</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-4 relative">
-          <!-- 選手 A -->
-          <div>
-            <label for="inputA" class="block cursor-pointer group">
-              <div class="aspect-square w-full bg-rose-100 border-4 border-dashed border-zinc-900 rounded-2xl overflow-hidden relative flex flex-col items-center justify-center group-hover:bg-rose-200 transition">
-                <img id="previewA" class="hidden w-full h-full object-cover">
-                <div id="placeholderA" class="text-center p-2">
-                  <span class="text-4xl block mb-1">📸</span>
-                  <span class="font-black text-rose-600 text-sm block">點我拍【選手 A】</span>
-                  <span class="text-[11px] font-bold text-zinc-500">左邊那位</span>
-                </div>
-                <span class="absolute top-2 left-2 bg-rose-500 text-white font-black px-2.5 py-0.5 rounded-lg border-2 border-zinc-900 text-sm">A</span>
-              </div>
-            </label>
-            <input type="file" id="inputA" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this, 'A')">
-          </div>
+        <div>
+          <div id="petModalName" class="text-2xl font-black text-zoo-woodDark">淡定水豚君</div>
+          <div id="petModalSpecies" class="text-xs font-bold text-stone-500 mt-0.5">情緒穩定・萬獸之友</div>
+        </div>
 
-          <!-- VS 徽章 -->
-          <div class="vs-badge absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-yellow-400 border-4 border-zinc-900 rounded-full w-11 h-11 flex items-center justify-center font-black text-sm shadow-md pointer-events-none">
-            VS
-          </div>
-
-          <!-- 選手 B -->
-          <div>
-            <label for="inputB" class="block cursor-pointer group">
-              <div class="aspect-square w-full bg-sky-100 border-4 border-dashed border-zinc-900 rounded-2xl overflow-hidden relative flex flex-col items-center justify-center group-hover:bg-sky-200 transition">
-                <img id="previewB" class="hidden w-full h-full object-cover">
-                <div id="placeholderB" class="text-center p-2">
-                  <span class="text-4xl block mb-1">📸</span>
-                  <span class="font-black text-sky-600 text-sm block">點我拍【選手 B】</span>
-                  <span class="text-[11px] font-bold text-zinc-500">右邊那位</span>
-                </div>
-                <span class="absolute top-2 right-2 bg-sky-500 text-white font-black px-2.5 py-0.5 rounded-lg border-2 border-zinc-900 text-sm">B</span>
-              </div>
-            </label>
-            <input type="file" id="inputB" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this, 'B')">
+        <!-- 拍攝的照片縮圖 -->
+        <div class="bg-white rounded-2xl p-2 border-2 border-dashed border-zoo-woodLight">
+          <div class="text-[11px] font-bold text-stone-400 mb-1.5">領養紀念照</div>
+          <div class="rounded-xl overflow-hidden bg-stone-100 aspect-[4/3] flex items-center justify-center">
+            <img id="petModalPhoto" src="" alt="領養紀念照" class="w-full h-full object-cover hidden" />
+            <div id="petModalNoPhoto" class="text-xs text-stone-400 font-medium py-6">
+              ☀️ 森林陽光紀念卡（無相機照片）
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 截止時間設定 -->
-      <div class="bg-white brutal-box rounded-2xl p-5">
-        <div class="inline-block bg-purple-300 border-2 border-zinc-900 px-3 py-1 rounded-full text-xs font-black mb-3">
-          STEP 3：幾點幾分停止接受賄賂（截止開票）？
+        <div class="text-xs text-stone-500 font-medium">
+          領養時間：<span id="petModalTime" class="text-stone-700 font-bold"></span>
         </div>
-        <input type="datetime-local" id="pollDeadline"
-          class="w-full text-base font-black p-3 bg-zinc-50 border-3 border-zinc-900 rounded-xl focus:outline-none">
-        <p class="text-xs font-bold text-zinc-500 mt-2">⏰ 預設為 10 分鐘後自動開票，時間一到立刻鎖死！</p>
-      </div>
 
-      <!-- 送出按鈕 -->
-      <button onclick="createPoll()"
-        class="w-full py-4 bg-emerald-400 hover:bg-emerald-300 text-zinc-900 font-black text-xl rounded-2xl brutal-box brutal-btn flex items-center justify-center gap-2">
-        <span>🚀 發射！產生專屬求救連結</span>
-      </button>
-    </section>
-
-    <!-- ==================== 視圖 2：投票與開票現場 ==================== -->
-    <section id="voteView" class="hidden space-y-5">
-
-      <!-- 剛建立成功的分享提示框 -->
-      <div id="shareBanner" class="hidden bg-amber-300 brutal-box rounded-2xl p-4 space-y-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🎉</span>
-          <h3 class="font-black text-base">擂台已架好！快把連結丟進群組</h3>
-        </div>
-        <div class="flex gap-2">
-          <input type="text" id="shareUrlInput" readonly
-            class="flex-1 bg-white border-2 border-zinc-900 rounded-lg px-3 py-2 text-xs font-bold text-zinc-700">
-          <button onclick="copyShareUrl()"
-            class="bg-zinc-900 text-white font-black text-xs px-4 py-2 rounded-lg hover:bg-zinc-700 shrink-0">
-            複製網址
+        <div class="flex gap-2.5 pt-1">
+          <button
+            id="petModalPatBtn"
+            class="btn-bounce flex-1 py-2.5 rounded-xl font-black text-sm bg-pink-500 hover:bg-pink-600 text-white border-2 border-pink-700 shadow-sm flex items-center justify-center gap-1.5"
+          >
+            <span>💖</span> 摸摸牠
+          </button>
+          <button
+            id="petModalOkBtn"
+            class="btn-bounce flex-1 py-2.5 rounded-xl font-black text-sm bg-zoo-leaf hover:bg-emerald-600 text-white border-2 border-zoo-leafDark shadow-sm"
+          >
+            收進園區
           </button>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- 題目與倒數計時器 -->
-      <div class="bg-white brutal-box rounded-2xl p-5 text-center relative overflow-hidden">
-        <div id="statusBadge" class="inline-block bg-lime-300 border-2 border-zinc-900 px-3 py-1 rounded-full text-xs font-black mb-2">
-          🔥 激戰投票中
-        </div>
-        <h2 id="displayTitle" class="text-2xl font-black text-zinc-900 mb-3 leading-snug">
-          題目載入中...
-        </h2>
-
-        <!-- 倒數計時條 -->
-        <div class="bg-zinc-900 text-yellow-300 rounded-xl py-2.5 px-4 inline-flex items-center gap-2 font-black">
-          <span>⏳</span>
-          <span id="countdownText" class="text-base sm:text-lg tracking-wider">計算剩餘時間...</span>
-        </div>
-      </div>
-
-      <!-- 選手 PK 卡片區 -->
-      <div class="grid grid-cols-2 gap-4 relative">
-        <!-- 卡片 A -->
-        <div id="cardA" class="bg-white brutal-box rounded-2xl p-3 flex flex-col justify-between transition-all">
-          <div>
-            <div class="aspect-square w-full rounded-xl overflow-hidden border-2 border-zinc-900 relative mb-3 bg-zinc-100">
-              <img id="voteImgA" src="" alt="選項 A" class="w-full h-full object-cover">
-              <span class="absolute top-2 left-2 bg-rose-500 text-white font-black px-2.5 py-0.5 rounded-lg border-2 border-zinc-900 text-sm">A</span>
-              <div id="winnerCrownA" class="hidden absolute inset-0 bg-yellow-400/30 flex items-center justify-center">
-                <span class="text-6xl drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)]">👑</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 投票按鈕 (未開票顯示) -->
-          <button id="btnVoteA" onclick="submitVote('A')"
-            class="w-full py-3 bg-rose-500 hover:bg-rose-400 text-white font-black text-lg rounded-xl border-3 border-zinc-900 shadow-[3px_3px_0_#18181B] active:translate-x-[2px] active:translate-y-[2px] transition">
-            👍 投給 A
-          </button>
-
-          <!-- 開票結果條 (開票後顯示) -->
-          <div id="resultBoxA" class="hidden space-y-1 text-center pt-1">
-            <div class="text-2xl font-black text-rose-600"><span id="percentA">0</span>%</div>
-            <div class="w-full bg-zinc-200 h-4 rounded-full border-2 border-zinc-900 overflow-hidden">
-              <div id="barA" class="bg-rose-500 h-full transition-all duration-700" style="width: 0%"></div>
-            </div>
-            <div class="text-xs font-black text-zinc-600"><span id="countA">0</span> 票</div>
-          </div>
-        </div>
-
-        <!-- VS 徽章 -->
-        <div class="vs-badge absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 z-10 bg-yellow-400 border-4 border-zinc-900 rounded-full w-11 h-11 flex items-center justify-center font-black text-sm shadow-md pointer-events-none">
-          VS
-        </div>
-
-        <!-- 卡片 B -->
-        <div id="cardB" class="bg-white brutal-box rounded-2xl p-3 flex flex-col justify-between transition-all">
-          <div>
-            <div class="aspect-square w-full rounded-xl overflow-hidden border-2 border-zinc-900 relative mb-3 bg-zinc-100">
-              <img id="voteImgB" src="" alt="選項 B" class="w-full h-full object-cover">
-              <span class="absolute top-2 right-2 bg-sky-500 text-white font-black px-2.5 py-0.5 rounded-lg border-2 border-zinc-900 text-sm">B</span>
-              <div id="winnerCrownB" class="hidden absolute inset-0 bg-yellow-400/30 flex items-center justify-center">
-                <span class="text-6xl drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)]">👑</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 投票按鈕 (未開票顯示) -->
-          <button id="btnVoteB" onclick="submitVote('B')"
-            class="w-full py-3 bg-sky-500 hover:bg-sky-400 text-white font-black text-lg rounded-xl border-3 border-zinc-900 shadow-[3px_3px_0_#18181B] active:translate-x-[2px] active:translate-y-[2px] transition">
-            👍 投給 B
-          </button>
-
-          <!-- 開票結果條 (開票後顯示) -->
-          <div id="resultBoxB" class="hidden space-y-1 text-center pt-1">
-            <div class="text-2xl font-black text-sky-600"><span id="percentB">0</span>%</div>
-            <div class="w-full bg-zinc-200 h-4 rounded-full border-2 border-zinc-900 overflow-hidden">
-              <div id="barB" class="bg-sky-500 h-full transition-all duration-700" style="width: 0%"></div>
-            </div>
-            <div class="text-xs font-black text-zinc-600"><span id="countB">0</span> 票</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 狀態與操作列 -->
-      <div id="votedNotice" class="hidden bg-indigo-100 border-3 border-zinc-900 rounded-xl p-3 text-center font-black text-sm text-indigo-900">
-        🙌 你的神聖一票已入櫃！坐等時間到自動開票（或點右上角香蕉偷看結果）
-      </div>
-
-      <div class="flex gap-3 pt-2">
-        <button onclick="refreshPollData()" class="flex-1 py-3 bg-white hover:bg-zinc-100 font-black text-sm rounded-xl brutal-box brutal-btn">
-          🔄 重新整理戰況
-        </button>
-        <button onclick="goHome()" class="flex-1 py-3 bg-yellow-300 hover:bg-yellow-200 font-black text-sm rounded-xl brutal-box brutal-btn">
-          ➕ 我也要發起投票
-        </button>
-      </div>
-    </section>
-
-  </main>
-
+  <!-- ==================== JavaScript 核心邏輯 ==================== -->
   <script>
-    // ==========================================
-    // 1. 系統設定與全域變數
-    // ==========================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbygBPFTi9wwIAZpjguh0Bmty18ICtoeqJ3hABtgTH9LilfxqHWy4upH6TKtBF-R1L-F/exec";
+    /***********************************************************
+     * 1. 常數與動物圖鑑資料
+     ***********************************************************/
+    const STORAGE_KEY = 'happy_zoo_snap_pet_v3';
+    const COOLDOWN_MS = 10 * 60 * 1000;      // 10 分鐘 = 600 秒
+    const PENALTY_MS  = 3 * 60 * 60 * 1000;  // 3 小時 = 10800 秒
 
-    let compressedBase64A = "";
-    let compressedBase64B = "";
-    let currentPollId = null;
-    let currentPollData = null;
-    let countdownTimer = null;
+    // 專屬可愛水豚君 SVG 插畫（頭頂有招牌小橘子！）
+    const CAPYBARA_SVG = `
+      <svg viewBox="0 0 100 100" class="w-[1em] h-[1em] inline-block align-middle overflow-visible" aria-label="淡定水豚君">
+        <!-- 後耳 -->
+        <ellipse cx="32" cy="36" rx="7" ry="6" fill="#8d6241" stroke="#5c3d28" stroke-width="2.5"/>
+        <ellipse cx="32" cy="36" rx="3.5" ry="3" fill="#cfa07d"/>
+        <!-- 圓滾滾身體 -->
+        <ellipse cx="52" cy="64" rx="33" ry="24" fill="#a67550" stroke="#5c3d28" stroke-width="3"/>
+        <!-- 肚皮陰影 -->
+        <ellipse cx="52" cy="76" rx="22" ry="9" fill="#8d6241" opacity="0.35"/>
+        <!-- 短短小腳 -->
+        <rect x="30" y="80" width="12" height="10" rx="5" fill="#7a5236" stroke="#5c3d28" stroke-width="2.5"/>
+        <rect x="60" y="80" width="12" height="10" rx="5" fill="#7a5236" stroke="#5c3d28" stroke-width="2.5"/>
+        <!-- 大頭與方方的可愛口鼻 -->
+        <ellipse cx="44" cy="48" rx="24" ry="18" fill="#b4815b" stroke="#5c3d28" stroke-width="3"/>
+        <ellipse cx="26" cy="52" rx="14" ry="11" fill="#c7956e" stroke="#5c3d28" stroke-width="2.5"/>
+        <!-- 前耳 -->
+        <ellipse cx="54" cy="33" rx="7" ry="6" fill="#a67550" stroke="#5c3d28" stroke-width="2.5"/>
+        <ellipse cx="54" cy="33" rx="3.5" ry="3" fill="#e0b592"/>
+        <!-- 淡定瞇瞇眼 -->
+        <path d="M 38 45 Q 42 42 46 45" fill="none" stroke="#3e2718" stroke-width="3" stroke-linecap="round"/>
+        <!-- 可愛鼻孔與嘴巴 -->
+        <ellipse cx="21" cy="49" rx="2.5" ry="1.8" fill="#4a2e1b"/>
+        <path d="M 19 56 Q 23 58 27 56" fill="none" stroke="#4a2e1b" stroke-width="2" stroke-linecap="round"/>
+        <!-- 臉頰腮紅 -->
+        <ellipse cx="36" cy="54" rx="4.5" ry="2.5" fill="#f48fb1" opacity="0.55"/>
+        <!-- 頭頂招牌小橘子 -->
+        <circle cx="43" cy="23" r="9.5" fill="#ff9800" stroke="#c66900" stroke-width="2"/>
+        <ellipse cx="40" cy="20" rx="2.5" ry="1.5" fill="#ffe0b2" transform="rotate(-25 40 20)"/>
+        <!-- 橘子綠葉 -->
+        <path d="M 43 13 C 46 7, 54 8, 52 14 C 49 16, 45 15, 43 13 Z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
+      </svg>
+    `;
 
-    // 搞笑提示語庫
-    const FUNNY_LOADINGS = [
-      ["正在賄賂 Google 伺服器...", "塞點乖乖給機房工程師"],
-      ["正在把照片塞進雲端硬碟...", "用力壓縮中，別喘氣！"],
-      ["正在召集吃瓜群眾...", "瓜子已備好，馬上開戰"]
+    const ANIMAL_SPECIES = [
+      { id: 'capybara',  emoji: CAPYBARA_SVG, name: '淡定水豚君',   trait: '情緒穩定・頭頂愛放橘子・萬獸之友', rarity: 'SSR 稀有神獸', color: 'bg-yellow-600' },
+      { id: 'redpanda',  emoji: '🐼', name: '蓬尾小熊貓',   trait: '圓圓蓬鬆尾巴・撒嬌界的小冠軍',     rarity: 'SR 超人氣',   color: 'bg-orange-600' },
+      { id: 'penguin',   emoji: '🐧', name: '國王企鵝',     trait: '走路一搖一擺・最愛滑冰玩雪',       rarity: 'R 冰原小將',  color: 'bg-sky-500' },
+      { id: 'alpaca',    emoji: '🦙', name: '雲朵羊駝',     trait: '毛絨絨超好摸・表情總是很無辜',     rarity: 'SR 軟萌担当', color: 'bg-pink-400' },
+      { id: 'meerkat',   emoji: '🐿️', name: '站崗小狐獴',   trait: '愛站高高曬太陽・警覺又呆萌',       rarity: 'R 草原哨兵',  color: 'bg-amber-600' },
+      { id: 'koala',     emoji: '🐨', name: '呼嚕無尾熊',   trait: '一天睡 20 小時・抱著樹幹作美夢',   rarity: 'R 療癒系',    color: 'bg-slate-500' },
+      { id: 'giraffe',   emoji: '🦒', name: '星星長頸鹿',   trait: '視野超好・喜歡偷看雲朵飄過',       rarity: 'SR 森林高個', color: 'bg-orange-400' },
+      { id: 'sloth',     emoji: '🦥', name: '慢活小樹懶',   trait: '凡事慢慢來・臉上永遠掛著微笑',     rarity: 'SR 佛系寶貝', color: 'bg-emerald-600' },
+      { id: 'otter',     emoji: '🦦', name: '牽手小海獺',   trait: '睡覺要牽手・愛把小石頭收口袋',     rarity: 'SSR 水岸甜心', color: 'bg-cyan-600' },
+      { id: 'fennec',    emoji: '🦊', name: '大耳耳廓狐',   trait: '耳朵比臉大・聽得到點心袋聲音',     rarity: 'SSR 沙漠精靈', color: 'bg-amber-500' },
+      { id: 'elephant',  emoji: '🐘', name: '大耳小象',     trait: '記性超好・喜歡用鼻子噴水玩',       rarity: 'R 溫柔巨人',  color: 'bg-indigo-500' },
+      { id: 'raccoon',   emoji: '🦝', name: '愛洗小浣熊',   trait: '什麼都要先洗一洗・聰明又調皮',     rarity: 'R 森林小偷',  color: 'bg-zinc-600' },
+      { id: 'rabbit',    emoji: '🐰', name: '垂耳小白兔',   trait: '愛吃紅蘿蔔・開心時會蹦蹦跳',       rarity: 'N 草地精靈',  color: 'bg-rose-400' },
+      { id: 'hedgehog',  emoji: '🦔', name: '圓滾小刺蝟',   trait: '害羞會縮成球・其實超級愛撒嬌',     rarity: 'R 森林刺客',  color: 'bg-amber-700' },
+      { id: 'lion',      emoji: '🦁', name: '暖陽小獅子',   trait: '蓬鬆大鬃毛・午睡時間最可愛',       rarity: 'SSR 草原小王', color: 'bg-orange-500' },
     ];
 
-    // ==========================================
-    // 2. 初始化路由 (支援網址參數 & CodePen 測試)
-    // ==========================================
-    window.addEventListener("DOMContentLoaded", () => {
-      setDefaultDeadline();
-      const urlParams = new URLSearchParams(window.location.search);
-      const pollId = urlParams.get("poll");
+    /***********************************************************
+     * 2. 狀態管理與 localStorage 持久化
+     ***********************************************************/
+    let state = {
+      pets: [],            // { uid, speciesId, adoptedAt, photoDataUrl, pats }
+      lastPhotoTime: null, // timestamp (ms)
+      cooldownEnd: null,   // timestamp (ms)
+      totalPhotos: 0,      // 累計拍照次數
+    };
 
-      if (pollId) {
-        loadPollPage(pollId, false);
-      } else {
-        showView("createView");
-      }
-    });
+    let cameraStream = null;
+    let activeModalPet = null;
 
-    function setDefaultDeadline() {
-      const now = new Date();
-      now.setMinutes(now.getMinutes() + 10); // 預設 10 分鐘後
-      const tzOffset = now.getTimezoneOffset() * 60000;
-      const localISOTime = new Date(now - tzOffset).toISOString().slice(0, 16);
-      document.getElementById("pollDeadline").value = localISOTime;
-    }
+    // 生態散步區動態物件
+    const WALKER_QUOTES = [
+      '摸摸我～',
+      '今天天氣真好！',
+      '好喜歡新朋友！',
+      '有好吃的點心嗎？',
+      '一起曬太陽吧！',
+      '這裡的草地好舒服～',
+      '咔嚓！拍我拍我！'
+    ];
+    const SNACK_ICONS = ['🥕', '🍎', '🍓', '🎍', '🍉', '🍌'];
+    const walkersMap = new Map(); // uid -> walkerState
+    let meadowSnacks = [];        // { id, x, y, el, expiresAt }
+    let meadowLastFrame = 0;
 
-    function showView(viewId) {
-      document.getElementById("createView").classList.add("hidden");
-      document.getElementById("voteView").classList.add("hidden");
-      document.getElementById(viewId).classList.remove("hidden");
-    }
-
-    function goHome() {
-      if (countdownTimer) clearInterval(countdownTimer);
-      currentPollId = null;
-      currentPollData = null;
-      // 嘗試清除網址參數（若在 CodePen iframe 內被擋下也不會報錯）
+    function loadState() {
       try {
-        window.history.pushState({}, "", window.location.pathname);
-      } catch (e) {}
-      showView("createView");
-    }
-
-    function toggleLoading(show, customTitle, customSub) {
-      const overlay = document.getElementById("loadingOverlay");
-      if (show) {
-        const rand = FUNNY_LOADINGS[Math.floor(Math.random() * FUNNY_LOADINGS.length)];
-        document.getElementById("loadingTitle").textContent = customTitle || rand[0];
-        document.getElementById("loadingSub").textContent = customSub || rand[1];
-        overlay.classList.remove("hidden");
-      } else {
-        overlay.classList.add("hidden");
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.pets = Array.isArray(parsed.pets) ? parsed.pets : [];
+          state.lastPhotoTime = typeof parsed.lastPhotoTime === 'number' ? parsed.lastPhotoTime : null;
+          state.cooldownEnd = typeof parsed.cooldownEnd === 'number' ? parsed.cooldownEnd : null;
+          state.totalPhotos = typeof parsed.totalPhotos === 'number' ? parsed.totalPhotos : 0;
+        } else {
+          // 初次進入時，預設贈送 4 隻超可愛的動物，讓園區一打開就非常熱鬧！
+          const now = Date.now();
+          state.pets = [
+            { uid: generateUid(), speciesId: 'capybara', adoptedAt: now - 300000, photoDataUrl: null, pats: 2 },
+            { uid: generateUid(), speciesId: 'redpanda', adoptedAt: now - 200000, photoDataUrl: null, pats: 1 },
+            { uid: generateUid(), speciesId: 'penguin',  adoptedAt: now - 100000, photoDataUrl: null, pats: 3 },
+            { uid: generateUid(), speciesId: 'alpaca',   adoptedAt: now,          photoDataUrl: null, pats: 0 }
+          ];
+          state.lastPhotoTime = now;
+          state.cooldownEnd = null;
+          state.totalPhotos = 4;
+          saveState();
+        }
+      } catch (err) {
+        console.error('讀取 localStorage 失敗:', err);
       }
     }
 
-    // ==========================================
-    // 3. 拍照與 Canvas 自動 1:1 裁切壓縮 (800px)
-    // ==========================================
-    function handleImageUpload(input, slot) {
-      const file = input.files[0];
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('localStorage 空間可能已滿，嘗試精簡儲存:', err);
+        try {
+          const trimmed = {
+            ...state,
+            pets: state.pets.map((p, idx) => idx < state.pets.length - 3 ? { ...p, photoDataUrl: null } : p)
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+        } catch (e2) {
+          console.error('儲存失敗:', e2);
+        }
+      }
+    }
+
+    function generateUid() {
+      return 'pet_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    /***********************************************************
+     * 3. 可愛音效 (Tone.js)
+     ***********************************************************/
+    let audioReady = false;
+    async function ensureAudio() {
+      if (audioReady || typeof Tone === 'undefined') return;
+      try {
+        await Tone.start();
+        audioReady = true;
+      } catch (e) {}
+    }
+
+    async function playShutterSound() {
+      await ensureAudio();
+      if (typeof Tone === 'undefined') return;
+      try {
+        const noise = new Tone.NoiseSynth({
+          noise: { type: 'white' },
+          envelope: { attack: 0.002, decay: 0.07, sustain: 0 }
+        }).toDestination();
+        noise.volume.value = -10;
+        noise.triggerAttackRelease('32n');
+
+        const chime = new Tone.Synth({
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.01, decay: 0.25, sustain: 0.1, release: 0.4 }
+        }).toDestination();
+        chime.volume.value = -12;
+        const now = Tone.now();
+        chime.triggerAttackRelease('C5', '16n', now + 0.08);
+        chime.triggerAttackRelease('E5', '16n', now + 0.17);
+        chime.triggerAttackRelease('G5', '8n', now + 0.26);
+      } catch (e) {}
+    }
+
+    async function playPatSound() {
+      await ensureAudio();
+      if (typeof Tone === 'undefined') return;
+      try {
+        const synth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.01, decay: 0.12, sustain: 0, release: 0.15 }
+        }).toDestination();
+        synth.volume.value = -14;
+        synth.triggerAttackRelease('A5', '16n');
+      } catch (e) {}
+    }
+
+    /***********************************************************
+     * 4. UI 通知 Toast 與愛心特效
+     ***********************************************************/
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-800',
+        warning: 'bg-amber-500 text-white border-amber-700',
+        danger:  'bg-rose-600 text-white border-rose-800',
+        info:    'bg-zoo-woodDark text-amber-50 border-stone-900',
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-2 shadow-lg text-xs sm:text-sm font-bold text-center transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function spawnHearts(x, y, count = 4) {
+      const icons = ['💖', '💕', '✨', '💛'];
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'heart-particle';
+        span.textContent = icons[Math.floor(Math.random() * icons.length)];
+        const offsetX = (Math.random() - 0.5) * 44;
+        span.style.left = `${x + offsetX}px`;
+        span.style.top = `${y - 10}px`;
+        span.style.animationDelay = `${i * 0.06}s`;
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1100);
+      }
+    }
+
+    function triggerShutterFlash() {
+      const flash = document.getElementById('shutterFlash');
+      flash.classList.remove('hidden', 'shutter-flash');
+      void flash.offsetWidth;
+      flash.classList.add('shutter-flash');
+      setTimeout(() => flash.classList.add('hidden'), 480);
+    }
+
+    /***********************************************************
+     * 5. 核心時間邏輯：冷卻進度條與 3 小時逾期扣寵物
+     ***********************************************************/
+    function formatMMSS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function formatHHMMSS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return '尚未拍照';
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const mo = d.getMonth() + 1;
+      const da = d.getDate();
+      return `${mo}/${da} ${hh}:${mm}`;
+    }
+
+    function checkPenalty() {
+      if (!state.lastPhotoTime) return;
+      const now = Date.now();
+      const elapsed = now - state.lastPhotoTime;
+
+      if (elapsed >= PENALTY_MS) {
+        const penaltyCount = Math.floor(elapsed / PENALTY_MS);
+        let removedCount = 0;
+
+        for (let i = 0; i < penaltyCount; i++) {
+          if (state.pets.length > 0) {
+            state.pets.pop(); // 扣除一隻寵物
+            removedCount++;
+          }
+        }
+
+        state.lastPhotoTime = now - (elapsed % PENALTY_MS);
+        saveState();
+        renderZoo();
+
+        if (removedCount > 0) {
+          showToast(
+            `😢 太久沒拍照了，有 ${removedCount} 隻小動物去別的動物園玩了…快拍張照陪牠們吧！`,
+            'danger'
+          );
+        } else {
+          showToast('⏰ 超過 3 小時沒拍照囉！目前園區沒有動物可以離開，快拍一張迎接新夥伴！', 'warning');
+        }
+      }
+    }
+
+    function updateTimersUI() {
+      const now = Date.now();
+
+      // --- 更新 10 分鐘拍照冷卻按鈕與進度條 ---
+      const openCameraBtn = document.getElementById('openCameraBtn');
+      const cameraBtnText = document.getElementById('cameraBtnText');
+      const cameraBtnIcon = document.getElementById('cameraBtnIcon');
+      const quickSimBtn = document.getElementById('quickSimBtn');
+      const uploadPhotoLabel = document.getElementById('uploadPhotoLabel');
+      const uploadPhotoInput = document.getElementById('uploadPhotoInput');
+      const cooldownHintText = document.getElementById('cooldownHintText');
+      const cooldownProgressBar = document.getElementById('cooldownProgressBar');
+
+      const cooldownRemaining = state.cooldownEnd ? state.cooldownEnd - now : 0;
+
+      if (cooldownRemaining > 0) {
+        const timeStr = formatMMSS(cooldownRemaining);
+        const readyPct = Math.max(0, Math.min(100, Math.round(((COOLDOWN_MS - cooldownRemaining) / COOLDOWN_MS) * 100)));
+
+        openCameraBtn.disabled = true;
+        quickSimBtn.disabled = true;
+        uploadPhotoInput.disabled = true;
+        uploadPhotoLabel.classList.add('opacity-50', 'pointer-events-none');
+        cameraBtnIcon.textContent = '⏳';
+        cameraBtnText.textContent = `冷卻中 (${timeStr})`;
+        cooldownProgressBar.style.width = `${readyPct}%`;
+        cooldownProgressBar.className = 'h-full rounded-full transition-all duration-500 bg-amber-400';
+        cooldownHintText.textContent = `休息一下～還有 ${timeStr} 就可以再拍下一張囉！`;
+        cooldownHintText.className = 'text-xs text-center font-bold text-amber-700';
+      } else {
+        openCameraBtn.disabled = false;
+        quickSimBtn.disabled = false;
+        uploadPhotoInput.disabled = false;
+        uploadPhotoLabel.classList.remove('opacity-50', 'pointer-events-none');
+        cameraBtnIcon.textContent = '📷';
+        cameraBtnText.textContent = '開啟相機拍照';
+        cooldownProgressBar.style.width = '100%';
+        cooldownProgressBar.className = 'h-full rounded-full transition-all duration-500 bg-emerald-500';
+        cooldownHintText.textContent = '✅ 現在可以拍照！拍完一張立即獲得隨機可愛動物';
+        cooldownHintText.className = 'text-xs text-center font-bold text-emerald-700';
+      }
+
+      // --- 更新 3 小時活力 / 飢餓倒數 ---
+      checkPenalty();
+
+      const timerText = document.getElementById('vitalityTimerText');
+      const statusLabel = document.getElementById('vitalityStatusLabel');
+      const progressBar = document.getElementById('vitalityProgressBar');
+      const percentText = document.getElementById('vitalityPercentText');
+      const lastPhotoText = document.getElementById('lastPhotoTimeText');
+
+      lastPhotoText.textContent = formatDateTime(state.lastPhotoTime);
+
+      if (!state.lastPhotoTime) {
+        timerText.textContent = '03:00:00';
+        progressBar.style.width = '100%';
+        progressBar.className = 'h-full rounded-full transition-all duration-500 bg-emerald-500';
+        percentText.textContent = '100%';
+        return;
+      }
+
+      const elapsed = Math.max(0, now - state.lastPhotoTime);
+      const remaining = Math.max(0, PENALTY_MS - elapsed);
+      const ratio = Math.max(0, Math.min(1, remaining / PENALTY_MS));
+      const pct = Math.round(ratio * 100);
+
+      timerText.textContent = formatHHMMSS(remaining);
+      progressBar.style.width = `${pct}%`;
+      percentText.textContent = `${pct}%`;
+
+      if (ratio > 0.5) {
+        progressBar.className = 'h-full rounded-full transition-all duration-500 bg-emerald-500';
+        timerText.className = 'font-display text-2xl sm:text-3xl font-black text-emerald-700 tracking-wider bg-emerald-50 border-2 border-emerald-200 px-3 py-1.5 rounded-2xl';
+        statusLabel.textContent = '活力滿滿 ☀️';
+        statusLabel.className = 'text-xs font-bold text-emerald-600 mt-1';
+      } else if (ratio > 0.2) {
+        progressBar.className = 'h-full rounded-full transition-all duration-500 bg-amber-400';
+        timerText.className = 'font-display text-2xl sm:text-3xl font-black text-amber-700 tracking-wider bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-2xl';
+        statusLabel.textContent = '有點餓了 🌤️';
+        statusLabel.className = 'text-xs font-bold text-amber-600 mt-1';
+      } else {
+        progressBar.className = 'h-full rounded-full transition-all duration-500 bg-rose-500 animate-pulse';
+        timerText.className = 'font-display text-2xl sm:text-3xl font-black text-rose-700 tracking-wider bg-rose-50 border-2 border-rose-300 px-3 py-1.5 rounded-2xl';
+        statusLabel.textContent = '警告！快拍照留住牠 🚨';
+        statusLabel.className = 'text-xs font-bold text-rose-600 mt-1';
+      }
+    }
+
+    /***********************************************************
+     * 6. 領養寵物與渲染園區
+     ***********************************************************/
+    function adoptRandomPet(photoDataUrl = null, countAsPhoto = true) {
+      const now = Date.now();
+      const species = ANIMAL_SPECIES[Math.floor(Math.random() * ANIMAL_SPECIES.length)];
+
+      const newPet = {
+        uid: generateUid(),
+        speciesId: species.id,
+        adoptedAt: now,
+        photoDataUrl: photoDataUrl || null,
+        pats: 0
+      };
+
+      state.pets.unshift(newPet);
+      state.lastPhotoTime = now;
+      if (countAsPhoto) {
+        state.totalPhotos = (state.totalPhotos || 0) + 1;
+        state.cooldownEnd = now + COOLDOWN_MS;
+      }
+      saveState();
+
+      triggerShutterFlash();
+      playShutterSound();
+      renderZoo();
+      updateTimersUI();
+      openPetModal(newPet, true);
+      showToast(`🎉 咔嚓！你成功領養了一隻「${species.name}」！`, 'success');
+    }
+
+    function getSpecies(speciesId) {
+      return ANIMAL_SPECIES.find(s => s.id === speciesId) || ANIMAL_SPECIES[0];
+    }
+
+    function renderZoo() {
+      const grid = document.getElementById('zooGrid');
+      const emptyState = document.getElementById('emptyZooState');
+      const petCountBadge = document.getElementById('petCountBadge');
+      const totalPhotosBadge = document.getElementById('totalPhotosBadge');
+      const speciesCollectedText = document.getElementById('speciesCollectedText');
+
+      petCountBadge.textContent = state.pets.length;
+      totalPhotosBadge.textContent = state.totalPhotos || 0;
+
+      const uniqueSpecies = new Set(state.pets.map(p => p.speciesId));
+      speciesCollectedText.textContent = `${uniqueSpecies.size} / ${ANIMAL_SPECIES.length}`;
+
+      if (state.pets.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        syncWalkers();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = state.pets.map((pet) => {
+        const sp = getSpecies(pet.speciesId);
+        const photoThumb = pet.photoDataUrl
+          ? `<img src="${pet.photoDataUrl}" alt="紀念照" class="w-9 h-9 rounded-lg object-cover border-2 border-white shadow-sm absolute top-2.5 right-2.5" />`
+          : `<span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-white/80 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">紀念</span>`;
+
+        return `
+          <div
+            data-pet-uid="${pet.uid}"
+            class="pet-card grass-fence-card group rounded-2xl p-3.5 text-center cursor-pointer relative shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200"
+          >
+            ${photoThumb}
+            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto my-2 flex items-center justify-center text-5xl sm:text-6xl select-none group-hover:scale-110 transition-transform animate-float">
+              ${sp.emoji}
+            </div>
+            <div class="font-black text-sm sm:text-base text-zoo-woodDark truncate">${sp.name}</div>
+            <div class="text-[11px] font-medium text-stone-500 mt-0.5">${formatDateTime(pet.adoptedAt)}</div>
+            <div class="mt-2 inline-flex items-center gap-1 bg-white/90 text-pink-600 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-pink-100">
+              <span>❤️</span> <span>${pet.pats || 0}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.pet-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          const uid = card.getAttribute('data-pet-uid');
+          const pet = state.pets.find(p => p.uid === uid);
+          if (!pet) return;
+
+          pet.pats = (pet.pats || 0) + 1;
+          saveState();
+          spawnHearts(e.clientX, e.clientY, 4);
+          playPatSound();
+          renderZoo();
+          openPetModal(pet, false);
+        });
+      });
+
+      syncWalkers();
+    }
+
+    /***********************************************************
+     * 7. 動物園生態散步區：動物自由走動、互動與投餵點心
+     ***********************************************************/
+    function syncWalkers() {
+      const layer = document.getElementById('meadowWalkersLayer');
+      const emptyHint = document.getElementById('meadowEmptyHint');
+      const countText = document.getElementById('walkerCountText');
+      if (!layer) return;
+
+      countText.textContent = state.pets.length;
+      if (state.pets.length === 0) {
+        emptyHint.classList.remove('hidden');
+      } else {
+        emptyHint.classList.add('hidden');
+      }
+
+      const activeUids = new Set(state.pets.map(p => p.uid));
+
+      for (const [uid, w] of walkersMap.entries()) {
+        if (!activeUids.has(uid)) {
+          w.el.remove();
+          walkersMap.delete(uid);
+        }
+      }
+
+      state.pets.forEach((pet) => {
+        if (walkersMap.has(pet.uid)) return;
+        const sp = getSpecies(pet.speciesId);
+
+        const el = document.createElement('div');
+        el.className = 'walker-pet walker-spawn';
+        el.innerHTML = `
+          <div class="walker-inner flex flex-col items-center">
+            <div class="walker-sprite text-4xl sm:text-5xl leading-none drop-shadow-md transition-transform duration-150">
+              ${sp.emoji}
+            </div>
+            <div class="mt-0.5 px-2 py-0.5 rounded-full bg-white/90 border border-zoo-woodLight text-[10px] font-black text-zoo-woodDark shadow-sm whitespace-nowrap">
+              ${sp.name}
+            </div>
+          </div>
+        `;
+
+        const spriteEl = el.querySelector('.walker-sprite');
+
+        const startX = 10 + Math.random() * 76;
+        const startY = 44 + Math.random() * 48;
+
+        const walker = {
+          uid: pet.uid,
+          el,
+          spriteEl,
+          x: startX,
+          y: startY,
+          targetX: startX,
+          targetY: startY,
+          facing: Math.random() > 0.5 ? 1 : -1,
+          speed: 7 + Math.random() * 5,
+          pauseTimer: 0.4 + Math.random() * 1.8,
+          isMoving: false,
+          bubbleTimeout: null,
+          jumpTimeout: null
+        };
+
+        el.style.left = `${walker.x}%`;
+        el.style.top = `${walker.y}%`;
+        el.style.zIndex = String(Math.round(walker.y));
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const currentPet = state.pets.find(p => p.uid === walker.uid);
+          if (!currentPet) return;
+
+          walker.isMoving = false;
+          walker.pauseTimer = 2.6;
+          walker.spriteEl.classList.remove('is-walking', 'is-jumping');
+          void walker.spriteEl.offsetWidth;
+          walker.spriteEl.classList.add('is-jumping');
+
+          clearTimeout(walker.jumpTimeout);
+          walker.jumpTimeout = setTimeout(() => {
+            walker.spriteEl.classList.remove('is-jumping');
+          }, 580);
+
+          const quote = WALKER_QUOTES[Math.floor(Math.random() * WALKER_QUOTES.length)];
+          showWalkerBubble(walker, quote);
+          spawnHearts(e.clientX, e.clientY, 5);
+          playPatSound();
+
+          currentPet.pats = (currentPet.pats || 0) + 1;
+          saveState();
+          const cardBadge = document.querySelector(`.pet-card[data-pet-uid="${currentPet.uid}"] .text-pink-600 span:last-child`);
+          if (cardBadge) cardBadge.textContent = currentPet.pats;
+
+          openPetModal(currentPet, false);
+        });
+
+        layer.appendChild(el);
+        walkersMap.set(pet.uid, walker);
+
+        setTimeout(() => el.classList.remove('walker-spawn'), 550);
+      });
+    }
+
+    function showWalkerBubble(walker, text) {
+      const old = walker.el.querySelector('.speech-bubble');
+      if (old) old.remove();
+
+      const bubble = document.createElement('div');
+      bubble.className = 'speech-bubble bg-white text-zoo-woodDark border-2 border-zoo-woodLight text-xs font-black px-2.5 py-1 rounded-xl shadow-md';
+      bubble.textContent = text;
+      walker.el.appendChild(bubble);
+
+      clearTimeout(walker.bubbleTimeout);
+      walker.bubbleTimeout = setTimeout(() => bubble.remove(), 2250);
+    }
+
+    function dropMeadowSnack(clientX, clientY) {
+      const meadow = document.getElementById('ecoMeadow');
+      const snackLayer = document.getElementById('meadowSnacksLayer');
+      if (!meadow || !snackLayer) return;
+
+      const rect = meadow.getBoundingClientRect();
+      let xPct = ((clientX - rect.left) / rect.width) * 100;
+      let yPct = ((clientY - rect.top) / rect.height) * 100;
+
+      xPct = Math.max(7, Math.min(93, xPct));
+      yPct = Math.max(38, Math.min(94, yPct));
+
+      const emoji = SNACK_ICONS[Math.floor(Math.random() * SNACK_ICONS.length)];
+      const snackEl = document.createElement('div');
+      snackEl.className = 'meadow-snack';
+      snackEl.textContent = emoji;
+      snackEl.style.left = `${xPct}%`;
+      snackEl.style.top = `${yPct}%`;
+      snackLayer.appendChild(snackEl);
+
+      const snack = {
+        id: 'snack_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        x: xPct,
+        y: yPct,
+        el: snackEl,
+        expiresAt: Date.now() + 9000
+      };
+      meadowSnacks.push(snack);
+      playPatSound();
+
+      // 吸引最近的 3 隻動物朝點心跑去
+      const sorted = Array.from(walkersMap.values())
+        .map(w => ({ w, dist: Math.hypot(w.x - xPct, w.y - yPct) }))
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, 3);
+
+      sorted.forEach(({ w }) => {
+        w.targetX = Math.max(8, Math.min(92, xPct + (Math.random() - 0.5) * 6));
+        w.targetY = Math.max(40, Math.min(93, yPct + (Math.random() - 0.5) * 5));
+        w.pauseTimer = 0;
+        w.isMoving = true;
+        w.facing = w.targetX >= w.x ? 1 : -1;
+        showWalkerBubble(w, '哇！有 ' + emoji + ' ！');
+      });
+    }
+
+    function stepMeadowLoop(timestamp) {
+      if (!meadowLastFrame) meadowLastFrame = timestamp;
+      const dt = Math.min(0.1, (timestamp - meadowLastFrame) / 1000);
+      meadowLastFrame = timestamp;
+
+      const now = Date.now();
+      meadowSnacks = meadowSnacks.filter(s => {
+        if (now >= s.expiresAt) {
+          s.el.remove();
+          return false;
+        }
+        return true;
+      });
+
+      for (const w of walkersMap.values()) {
+        if (w.pauseTimer > 0) {
+          w.pauseTimer -= dt;
+          w.spriteEl.classList.remove('is-walking');
+          if (w.pauseTimer <= 0) {
+            w.targetX = 8 + Math.random() * 82;
+            w.targetY = 40 + Math.random() * 52;
+            w.isMoving = true;
+            w.facing = w.targetX >= w.x ? 1 : -1;
+          }
+        } else if (w.isMoving) {
+          const dx = w.targetX - w.x;
+          const dy = w.targetY - w.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 1.2) {
+            w.x = w.targetX;
+            w.y = w.targetY;
+            w.isMoving = false;
+            w.pauseTimer = 1.6 + Math.random() * 2.8;
+            w.spriteEl.classList.remove('is-walking');
+
+            // 檢查是否有點心在身邊，有的話吃掉並冒出愛心與飽足感氣泡
+            const hitIdx = meadowSnacks.findIndex(s => Math.hypot(s.x - w.x, s.y - w.y) < 9);
+            if (hitIdx !== -1) {
+              const eaten = meadowSnacks.splice(hitIdx, 1)[0];
+              const rect = w.el.getBoundingClientRect();
+              spawnHearts(rect.left + rect.width / 2, rect.top + 10, 4);
+              eaten.el.remove();
+              showWalkerBubble(w, '好好吃～好滿足 💖');
+            }
+          } else {
+            const step = w.speed * dt;
+            w.x += (dx / dist) * Math.min(step, dist);
+            w.y += (dy / dist) * Math.min(step, dist);
+            w.spriteEl.classList.add('is-walking');
+          }
+        }
+
+        w.el.style.left = `${w.x}%`;
+        w.el.style.top = `${w.y}%`;
+        w.el.style.zIndex = String(Math.round(w.y));
+        w.spriteEl.style.transform = w.facing < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+      }
+
+      requestAnimationFrame(stepMeadowLoop);
+    }
+
+    /***********************************************************
+     * 8. 彈窗控制（領養證書 / 相機預覽）
+     ***********************************************************/
+    function openPetModal(pet, isNew = false) {
+      activeModalPet = pet;
+      const sp = getSpecies(pet.speciesId);
+
+      document.getElementById('petModalBadge').textContent = isNew ? '🎉 恭喜領養成功' : '🐾 園區夥伴卡片';
+      document.getElementById('petModalTitle').textContent = isNew ? '歡迎新夥伴！' : sp.name;
+      document.getElementById('petModalEmoji').innerHTML = sp.emoji;
+      document.getElementById('petModalName').textContent = sp.name;
+      document.getElementById('petModalSpecies').textContent = sp.trait;
+      document.getElementById('petModalRarity').textContent = sp.rarity;
+      document.getElementById('petModalRarity').className =
+        `absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-black px-3 py-0.5 rounded-full border-2 border-white shadow-sm text-white ${sp.color}`;
+      document.getElementById('petModalTime').textContent = formatDateTime(pet.adoptedAt);
+      document.getElementById('petModalOkBtn').textContent = isNew ? '開心收進園區' : '關閉卡片';
+
+      const photoImg = document.getElementById('petModalPhoto');
+      const noPhoto = document.getElementById('petModalNoPhoto');
+      if (pet.photoDataUrl) {
+        photoImg.src = pet.photoDataUrl;
+        photoImg.classList.remove('hidden');
+        noPhoto.classList.add('hidden');
+      } else {
+        photoImg.src = '';
+        photoImg.classList.add('hidden');
+        noPhoto.classList.remove('hidden');
+      }
+
+      const modal = document.getElementById('petModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePetModal() {
+      const modal = document.getElementById('petModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeModalPet = null;
+    }
+
+    async function openCameraModal() {
+      const modal = document.getElementById('cameraModal');
+      const video = document.getElementById('cameraVideo');
+      const fallbackNotice = document.getElementById('cameraFallbackNotice');
+      fallbackNotice.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('此瀏覽器不支援相機預覽，已為您改用「模擬快門拍照」或可上傳照片！', 'warning');
+        adoptRandomPet(null);
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        video.srcObject = cameraStream;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } catch (err) {
+        console.warn('無法存取相機:', err);
+        showToast('未取得相機權限，您可以改用「上傳照片」或「模擬快門拍照」體驗！', 'warning');
+      }
+    }
+
+    function closeCameraModal() {
+      const modal = document.getElementById('cameraModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    function capturePhotoFromCamera() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('captureCanvas');
+      if (!video.videoWidth) {
+        closeCameraModal();
+        adoptRandomPet(null);
+        return;
+      }
+
+      const targetW = 360;
+      const targetH = Math.round((video.videoHeight / video.videoWidth) * targetW);
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, targetW, targetH);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      closeCameraModal();
+      adoptRandomPet(dataUrl);
+    }
+
+    function handleUploadPhoto(event) {
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
 
       const reader = new FileReader();
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          const canvas = document.createElement("canvas");
-          const TARGET_SIZE = 800;
-          canvas.width = TARGET_SIZE;
-          canvas.height = TARGET_SIZE;
-          const ctx = canvas.getContext("2d");
-
-          // 計算正中央 1:1 裁切座標
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, TARGET_SIZE, TARGET_SIZE);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
-
-          if (slot === "A") {
-            compressedBase64A = dataUrl;
-            document.getElementById("previewA").src = dataUrl;
-            document.getElementById("previewA").classList.remove("hidden");
-            document.getElementById("placeholderA").classList.add("hidden");
-          } else {
-            compressedBase64B = dataUrl;
-            document.getElementById("previewB").src = dataUrl;
-            document.getElementById("previewB").classList.remove("hidden");
-            document.getElementById("placeholderB").classList.add("hidden");
-          }
+          const canvas = document.createElement('canvas');
+          const targetW = 360;
+          const targetH = Math.round((img.height / img.width) * targetW);
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          adoptRandomPet(dataUrl);
+        };
+        img.onerror = function () {
+          adoptRandomPet(null);
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+      event.target.value = '';
     }
 
-    // ==========================================
-    // 4. 建立投票 (POST action: "create")
-    // ==========================================
-    async function createPoll() {
-      const title = document.getElementById("pollTitle").value.trim();
-      const deadlineVal = document.getElementById("pollDeadline").value;
+    /***********************************************************
+     * 9. 事件綁定與初始化
+     ***********************************************************/
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderZoo();
+      updateTimersUI();
 
-      if (!title) {
-        alert("🚨 喂！你還沒寫題目啦，大家怎麼知道要選什麼？");
-        return;
-      }
-      if (!compressedBase64A || !compressedBase64B) {
-        alert("📸 兩張照片都要拍喔！少一張怎麼 PK？");
-        return;
-      }
-      if (!deadlineVal) {
-        alert("⏰ 請設定開票截止時間！");
-        return;
-      }
+      setInterval(updateTimersUI, 1000);
 
-      const pollId = "P" + Date.now();
-      const deadlineISO = new Date(deadlineVal).toISOString();
+      // 拍照按鈕
+      document.getElementById('openCameraBtn').addEventListener('click', openCameraModal);
+      document.getElementById('takePhotoBtn').addEventListener('click', capturePhotoFromCamera);
+      document.getElementById('closeCameraModalBtn').addEventListener('click', closeCameraModal);
+      document.getElementById('uploadPhotoInput').addEventListener('change', handleUploadPhoto);
+      document.getElementById('quickSimBtn').addEventListener('click', () => adoptRandomPet(null));
 
-      toggleLoading(true, "正在把照片送去整型壓縮...", "上傳至 Google Drive 中，請稍候 3~5 秒");
-
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "create",
-            pollId: pollId,
-            title: title,
-            imgA: compressedBase64A,
-            imgB: compressedBase64B,
-            deadline: deadlineISO
-          })
-        });
-
-        const result = await res.json();
-        if (result.success) {
-          // 更新網址（相容一般網頁與 CodePen）
-          try {
-            window.history.pushState({}, "", "?poll=" + pollId);
-          } catch (e) {}
-          await loadPollPage(pollId, true);
-        } else {
-          alert("❌ 建立失敗：" + (result.error || "未知錯誤"));
-        }
-      } catch (err) {
-        console.error(err);
-        alert("💥 網路炸裂或 GAS 權限未開！請檢查 F12 Console");
-      } finally {
-        toggleLoading(false);
-      }
-    }
-
-    // ==========================================
-    // 5. 讀取投票資料與渲染畫面 (GET)
-    // ==========================================
-    async function loadPollPage(pollId, justCreated = false) {
-      currentPollId = pollId;
-      toggleLoading(true, "正在搬運投票箱...", "從 Google Sheets 讀取最新戰況");
-
-      try {
-        const res = await fetch(`${GAS_API_URL}?poll=${encodeURIComponent(pollId)}`);
-        const data = await res.json();
-
-        if (data.error) {
-          alert("😱 找不到這個投票：" + data.error);
-          goHome();
-          return;
-        }
-
-        currentPollData = data;
-        showView("voteView");
-
-        // 顯示分享連結區塊
-        const shareBanner = document.getElementById("shareBanner");
-        if (justCreated) {
-          shareBanner.classList.remove("hidden");
-          const baseUrl = window.location.href.split("?")[0];
-          document.getElementById("shareUrlInput").value = `${baseUrl}?poll=${pollId}`;
-        } else {
-          shareBanner.classList.add("hidden");
-        }
-
-        renderPollUI(data);
-      } catch (err) {
-        console.error(err);
-        alert("💥 讀取失敗，請確認網路連線或 GAS 部署狀態！");
-      } finally {
-        toggleLoading(false);
-      }
-    }
-
-    function refreshPollData() {
-      if (currentPollId) {
-        loadPollPage(currentPollId, false);
-      }
-    }
-
-    function renderPollUI(data) {
-      document.getElementById("displayTitle").textContent = data.title;
-      document.getElementById("voteImgA").src = data.imgA;
-      document.getElementById("voteImgB").src = data.imgB;
-
-      // 啟動或更新倒數計時器
-      if (countdownTimer) clearInterval(countdownTimer);
-      updateCountdownAndState();
-      countdownTimer = setInterval(updateCountdownAndState, 1000);
-    }
-
-    function updateCountdownAndState() {
-      if (!currentPollData) return;
-
-      const now = new Date();
-      const deadline = currentPollData.deadline ? new Date(currentPollData.deadline) : null;
-      const isExpired = deadline && now >= deadline;
-      const isRevealed = currentPollData.status === "revealed" || isExpired;
-
-      const countdownEl = document.getElementById("countdownText");
-      const statusBadge = document.getElementById("statusBadge");
-
-      if (isRevealed) {
-        clearInterval(countdownTimer);
-        countdownEl.textContent = currentPollData.status === "revealed" ? "房主已提前掀底牌！" : "時間到！停止下注！";
-        statusBadge.textContent = "🏆 最終開票結果出爐";
-        statusBadge.className = "inline-block bg-amber-300 border-2 border-zinc-900 px-3 py-1 rounded-full text-xs font-black mb-2";
-        showResultsMode();
-      } else {
-        const diff = deadline - now;
-        const mins = Math.floor(diff / 60000);
-        const secs = Math.floor((diff % 60000) / 1000);
-        countdownEl.textContent = `剩餘 ${String(mins).padStart(2, "0")} 分 ${String(secs).padStart(2, "0")} 秒開票`;
-        statusBadge.textContent = "🔥 激戰投票中（開票前票數保密）";
-        showVotingMode();
-      }
-    }
-
-    function showVotingMode() {
-      const hasVoted = localStorage.getItem("voted_" + currentPollId);
-
-      document.getElementById("resultBoxA").classList.add("hidden");
-      document.getElementById("resultBoxB").classList.add("hidden");
-      document.getElementById("winnerCrownA").classList.add("hidden");
-      document.getElementById("winnerCrownB").classList.add("hidden");
-
-      const btnA = document.getElementById("btnVoteA");
-      const btnB = document.getElementById("btnVoteB");
-      const notice = document.getElementById("votedNotice");
-
-      btnA.classList.remove("hidden");
-      btnB.classList.remove("hidden");
-
-      if (hasVoted) {
-        btnA.disabled = true;
-        btnB.disabled = true;
-        btnA.classList.add("opacity-50", "cursor-not-allowed");
-        btnB.classList.add("opacity-50", "cursor-not-allowed");
-        btnA.textContent = hasVoted === "A" ? "✅ 你投了 A" : "已鎖定";
-        btnB.textContent = hasVoted === "B" ? "✅ 你投了 B" : "已鎖定";
-        notice.classList.remove("hidden");
-      } else {
-        btnA.disabled = false;
-        btnB.disabled = false;
-        btnA.classList.remove("opacity-50", "cursor-not-allowed");
-        btnB.classList.remove("opacity-50", "cursor-not-allowed");
-        btnA.textContent = "👍 投給 A";
-        btnB.textContent = "👍 投給 B";
-        notice.classList.add("hidden");
-      }
-    }
-
-    function showResultsMode() {
-      document.getElementById("btnVoteA").classList.add("hidden");
-      document.getElementById("btnVoteB").classList.add("hidden");
-      document.getElementById("votedNotice").classList.add("hidden");
-
-      document.getElementById("resultBoxA").classList.remove("hidden");
-      document.getElementById("resultBoxB").classList.remove("hidden");
-
-      const vA = currentPollData.votesA || 0;
-      const vB = currentPollData.votesB || 0;
-      const total = vA + vB;
-
-      const pctA = total === 0 ? 0 : Math.round((vA / total) * 100);
-      const pctB = total === 0 ? 0 : 100 - pctA;
-
-      document.getElementById("countA").textContent = vA;
-      document.getElementById("countB").textContent = vB;
-      document.getElementById("percentA").textContent = pctA;
-      document.getElementById("percentB").textContent = pctB;
-
-      setTimeout(() => {
-        document.getElementById("barA").style.width = pctA + "%";
-        document.getElementById("barB").style.width = pctB + "%";
-      }, 100);
-
-      // 皇冠特效
-      document.getElementById("winnerCrownA").classList.toggle("hidden", !(vA > vB));
-      document.getElementById("winnerCrownB").classList.toggle("hidden", !(vB > vA));
-    }
-
-    // ==========================================
-    // 6. 送出投票 (POST action: "vote")
-    // ==========================================
-    async function submitVote(choice) {
-      if (!currentPollId) return;
-      if (localStorage.getItem("voted_" + currentPollId)) {
-        alert("👮 抓到了！一個人只能投一票，不准灌票！");
-        return;
-      }
-
-      toggleLoading(true, `正在把票投給【選手 ${choice}】...`, "絕對公正公開（大概吧）");
-
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "vote",
-            pollId: currentPollId,
-            choice: choice
-          })
-        });
-
-        const result = await res.json();
-        if (result.success) {
-          localStorage.setItem("voted_" + currentPollId, choice);
-          await loadPollPage(currentPollId, false);
-        } else {
-          alert("⚠️ 投票失敗：" + (result.error || "可能剛好截止囉！"));
-          await loadPollPage(currentPollId, false);
-        }
-      } catch (err) {
-        console.error(err);
-        alert("💥 投票傳送失敗，請再試一次！");
-      } finally {
-        toggleLoading(false);
-      }
-    }
-
-    // ==========================================
-    // 7. 隱藏彩蛋：管理員提前開票 (POST action: "reveal")
-    // ==========================================
-    async function triggerSecretReveal() {
-      if (!currentPollId) {
-        alert("🍌 這是一根普通的香蕉。請先進入某個投票頁面再點我，才能發動「房主提前開票」神力！");
-        return;
-      }
-
-      const confirmReveal = confirm("🍌 【上帝之手彩蛋】確定要提前結束倒數、立刻公開所有票數嗎？");
-      if (!confirmReveal) return;
-
-      toggleLoading(true, "正在撬開投票箱鎖頭...", "準備公布殘酷的真相");
-
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "reveal",
-            pollId: currentPollId
-          })
-        });
-
-        const result = await res.json();
-        if (result.success) {
-          await loadPollPage(currentPollId, false);
-        }
-      } catch (err) {
-        console.error(err);
-        alert("💥 開票指令發送失敗！");
-      } finally {
-        toggleLoading(false);
-      }
-    }
-
-    // ==========================================
-    // 8. 複製分享連結
-    // ==========================================
-    function copyShareUrl() {
-      const input = document.getElementById("shareUrlInput");
-      input.select();
-      input.setSelectionRange(0, 99999);
-      navigator.clipboard.writeText(input.value).then(() => {
-        alert("📋 連結已複製！快去群組轟炸朋友吧！");
+      // 領養證書彈窗按鈕
+      document.getElementById('closePetModalBtn').addEventListener('click', closePetModal);
+      document.getElementById('petModalOkBtn').addEventListener('click', closePetModal);
+      document.getElementById('petModalPatBtn').addEventListener('click', (e) => {
+        if (!activeModalPet) return;
+        activeModalPet.pats = (activeModalPet.pats || 0) + 1;
+        saveState();
+        renderZoo();
+        playPatSound();
+        spawnHearts(e.clientX, e.clientY, 5);
+        showToast('💖 小動物開心地蹭了蹭你！', 'info');
       });
-    }
+
+      document.getElementById('petModal').addEventListener('click', (e) => {
+        if (e.target.id === 'petModal') closePetModal();
+      });
+      document.getElementById('cameraModal').addEventListener('click', (e) => {
+        if (e.target.id === 'cameraModal') closeCameraModal();
+      });
+
+      // 點擊生態散步區草地投餵點心
+      document.getElementById('ecoMeadow').addEventListener('click', (e) => {
+        dropMeadowSnack(e.clientX, e.clientY);
+      });
+
+      requestAnimationFrame(stepMeadowLoop);
+
+      // 體驗測試工具按鈕
+      document.getElementById('devSkipCooldownBtn').addEventListener('click', () => {
+        state.cooldownEnd = null;
+        saveState();
+        updateTimersUI();
+        showToast('⏩ 已跳過 10 分鐘冷卻！現在可以立刻再拍一張。', 'success');
+      });
+
+      document.getElementById('devAddPetBtn').addEventListener('click', () => {
+        adoptRandomPet(null, false);
+      });
+
+      document.getElementById('devSimulateOverdueBtn').addEventListener('click', () => {
+        state.lastPhotoTime = Date.now() - (PENALTY_MS + 5000);
+        saveState();
+        updateTimersUI();
+      });
+
+      document.getElementById('devResetZooBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        loadState();
+        renderZoo();
+        updateTimersUI();
+        showToast('🔄 動物園已重置，重新為您安排了 4 隻超可愛的迎賓動物！', 'info');
+      });
+    });
   </script>
 </body>
 </html>
