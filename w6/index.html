@@ -1,145 +1,143 @@
-<!-- ... existing code ... -->
-    /* 投餵點心掉落 */
-    @keyframes snackDrop {
-      0% { opacity: 0; transform: translate(-50%, -46px) scale(0.5); }
-      60% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); }
-      80% { transform: translate(-50%, -12px) scale(0.95); }
-      100% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+/* 依氣溫變化的背景特效 */
+    body.bg-temp-freezing {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #f8fafc 100%) !important;
+      transition: background 0.9s ease;
     }
-    .meadow-snack {
+    body.bg-temp-winter {
+      background: linear-gradient(180deg, #cbd5e1 0%, #dbeafe 50%, #f1f5f9 100%) !important;
+      transition: background 0.9s ease;
+    }
+    body.bg-temp-cool {
+      background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 55%, #fef9c3 100%) !important;
+      transition: background 0.9s ease;
+    }
+    body.bg-temp-warm {
+      background: linear-gradient(180deg, #fef08a 0%, #ffedd5 55%, #dcfce7 100%) !important;
+      transition: background 0.9s ease;
+    }
+    body.bg-temp-hot {
+      background: linear-gradient(180deg, #fdba74 0%, #fecaca 50%, #fef08a 100%) !important;
+      transition: background 0.9s ease;
+    }
+    .meadow-winter {
+      filter: saturate(0.75) brightness(0.96) hue-rotate(10deg);
+      transition: filter 0.8s ease;
+    }
+    .meadow-freezing {
+      filter: saturate(0.6) brightness(1.04) contrast(1.02) hue-rotate(15deg);
+      transition: filter 0.8s ease;
+    }
+    .meadow-hot {
+      filter: sepia(0.2) saturate(1.25) brightness(1.03);
+      transition: filter 0.8s ease;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-20px) translateX(0); opacity: 0.9; }
+      100% { transform: translateY(105vh) translateX(24px); opacity: 0.25; }
+    }
+    .snow-flake {
       position: absolute;
-      pointer-events: none;
-      font-size: 1.65rem;
-      z-index: 12;
-      animation: snackDrop 0.42s ease-out forwards;
-      filter: drop-shadow(0 3px 2px rgba(0,0,0,0.22));
+      top: -16px;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(148, 163, 184, 0.7);
+      user-select: none;
+      animation: snowFall linear infinite;
     }
-
-    /* 幼年動物爆炸特效動畫 */
-    @keyframes boomParticle {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.6) rotate(240deg);
-      }
-    }
-    .boom-particle {
-      position: fixed;
-      pointer-events: none;
-      z-index: 120;
-      font-size: 2.2rem;
-      animation: boomParticle 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes petExplode {
-      0%   { transform: scale(1); filter: brightness(1); opacity: 1; }
-      35%  { transform: scale(1.35) rotate(-6deg); filter: brightness(1.8) saturate(2); opacity: 1; }
-      65%  { transform: scale(1.65) rotate(6deg); filter: brightness(2.5); opacity: 0.25; }
-      100% { transform: scale(0.1); opacity: 0; }
-    }
-    .walker-sprite.is-exploding {
-      animation: petExplode 0.55s ease-in forwards !important;
-    }
-
-    /* 抓起來拖曳晃動特效 */
-    @keyframes petDragged {
-      0%, 100% { transform: rotate(-12deg) scale(1.18); }
-      50% { transform: rotate(12deg) scale(1.18); }
-    }
-    .walker-sprite.is-dragged {
-      animation: petDragged 0.26s ease-in-out infinite !important;
-      filter: drop-shadow(0 14px 10px rgba(0,0,0,0.28));
-      cursor: grabbing;
-    }
-
-    /* 連擊撫摸開心轉圈 */
-    @keyframes petSpin {
-      0% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(180deg) scale(1.25); }
-      100% { transform: rotate(360deg) scale(1); }
-    }
-    .walker-sprite.is-spinning {
-      animation: petSpin 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-    }
-
-    /* 衝擊波彈飛暈眩 */
-    @keyframes petKnocked {
-      0% { transform: translateY(0) rotate(0deg); }
-      40% { transform: translateY(-28px) rotate(-25deg); }
-      100% { transform: translateY(0) rotate(0deg); }
-    }
-    .walker-sprite.is-knocked {
-      animation: petKnocked 0.55s ease-out !important;
-    }
-
-    /* 天氣切換特效 */
-    .meadow-sunset {
-      filter: sepia(0.35) saturate(1.35) hue-rotate(-15deg) brightness(0.92);
-      transition: filter 0.8s ease;
-    }
-    .meadow-night {
-      filter: brightness(0.55) contrast(1.12) saturate(0.8) hue-rotate(15deg);
-      transition: filter 0.8s ease;
-    }
-    @keyframes rainDrop {
-      0% { transform: translateY(-10vh) translateX(0); opacity: 0.8; }
-      100% { transform: translateY(110vh) translateX(-25px); opacity: 0; }
-    }
-    .rain-drop {
-      position: fixed;
-      top: 0;
-      width: 2px;
-      height: 18px;
-      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(147,197,253,0.9));
-      pointer-events: none;
-      z-index: 90;
-      animation: rainDrop linear infinite;
-    }
-  </style>
-</head>
-<!-- ... existing code ... -->
-    function spawnHearts(x, y, count = 4) {
-      const icons = ['❤️', '💖', '💕', '✨'];
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('div');
-        el.className = 'heart-particle';
-        el.textContent = icons[Math.floor(Math.random() * icons.length)];
-        el.style.left = `${x + (Math.random() - 0.5) * 44}px`;
-        el.style.top = `${y + (Math.random() - 0.5) * 20}px`;
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 980);
-      }
-    }
-
-    function spawnExplosion(x, y, count = 14) {
-      const icons = ['💥', '🔥', '💨', '✨', '⭐', '💫'];
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('div');
-        el.className = 'boom-particle';
-        el.textContent = icons[Math.floor(Math.random() * icons.length)];
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const dist = 55 + Math.random() * 95;
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
-        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-        el.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 900);
-      }
-    }
-
-    // 互動增強：天氣系統與爆破統計
+    /* 天氣切換特效（同步變換整體背景與散步區氛圍） */
+    body.bg-weather-sunny {
+    // 互動增強：依氣溫變化背景（預設 17°C 冬天）、天氣系統、爆破統計與人氣值
+    let currentTemp = 17;
     let currentWeather = 'sunny';
     let boomCount = 0;
+    let totalPopularity = 0;
     let rainContainer = null;
+    let snowContainer = null;
+
+    function updatePopularityUI() {
+      const popEl = document.getElementById('popularityCounterVal');
+      if (popEl) popEl.textContent = totalPopularity;
+    }
+
+    function addPetPopularity(walker, amount = 1) {
+      walker.popularity = (walker.popularity || 0) + amount;
+      totalPopularity += amount;
+      updatePopularityUI();
+
+      // 依人氣變大：每 1 點人氣放大 0.08 倍（最高額外放大到 +2.2 倍，疊加原本成長體型）
+      const popBonus = Math.min(2.2, walker.popularity * 0.08);
+      const baseScale = walker.scale || 1;
+      walker.spriteEl.style.fontSize = `${2.6 * (baseScale + popBonus)}rem`;
+    }
+
+    function applyTemperature(tempC, silent = false) {
+      currentTemp = Math.max(0, Math.min(40, Number(tempC)));
+      const area = document.getElementById('meadowArea') || document.querySelector('.meadow-area') || document.body;
+
+      document.body.classList.remove('bg-temp-freezing', 'bg-temp-winter', 'bg-temp-cool', 'bg-temp-warm', 'bg-temp-hot');
+      document.body.classList.remove('bg-weather-sunny', 'bg-weather-sunset', 'bg-weather-night', 'bg-weather-rain');
+      area.classList.remove('meadow-winter', 'meadow-freezing', 'meadow-hot');
+
+      if (snowContainer) {
+        snowContainer.remove();
+        snowContainer = null;
+      }
+
+      let label = '';
+      if (currentTemp <= 10) {
+        document.body.classList.add('bg-temp-freezing');
+        area.classList.add('meadow-freezing');
+        label = `🥶 ${currentTemp}°C 極寒雪景`;
+        spawnSnow(28);
+      } else if (currentTemp <= 18) {
+        document.body.classList.add('bg-temp-winter');
+        area.classList.add('meadow-winter');
+        label = `❄️ ${currentTemp}°C 涼爽冬天`;
+        spawnSnow(12);
+      } else if (currentTemp <= 25) {
+        document.body.classList.add('bg-temp-cool');
+        label = `🍃 ${currentTemp}°C 舒適微風`;
+      } else if (currentTemp <= 31) {
+        document.body.classList.add('bg-temp-warm');
+        label = `☀️ ${currentTemp}°C 溫暖晴天`;
+      } else {
+        document.body.classList.add('bg-temp-hot');
+        area.classList.add('meadow-hot');
+        label = `🥵 ${currentTemp}°C 炎熱酷暑`;
+      }
+
+      const tempValEl = document.getElementById('tempDisplayVal');
+      const tempSlider = document.getElementById('tempRangeSlider');
+      if (tempValEl) tempValEl.textContent = label;
+      if (tempSlider && Number(tempSlider.value) !== currentTemp) tempSlider.value = currentTemp;
+
+      if (!silent) {
+        showToast(`氣溫已切換為 ${label}！`, 'success');
+      }
+    }
+
+    function spawnSnow(count = 16) {
+      snowContainer = document.createElement('div');
+      snowContainer.className = 'fixed inset-0 pointer-events-none z-40 overflow-hidden';
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snow-flake';
+        flake.textContent = i % 3 === 0 ? '❄' : '•';
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.fontSize = `${10 + Math.random() * 12}px`;
+        flake.style.animationDuration = `${4 + Math.random() * 5}s`;
+        flake.style.animationDelay = `${Math.random() * 4}s`;
+        snowContainer.appendChild(flake);
+      }
+      document.body.appendChild(snowContainer);
+    }
 
     function applyWeather(mode) {
       currentWeather = mode;
       const area = document.getElementById('meadowArea') || document.querySelector('.meadow-area') || document.body;
-      area.classList.remove('meadow-sunset', 'meadow-night');
+      area.classList.remove('meadow-sunset', 'meadow-night', 'meadow-rain');
+      document.body.classList.remove('bg-weather-sunny', 'bg-weather-sunset', 'bg-weather-night', 'bg-weather-rain');
+      document.body.classList.add(`bg-weather-${mode}`);
+
       if (rainContainer) {
         rainContainer.remove();
         rainContainer = null;
@@ -147,11 +145,12 @@
 
       if (mode === 'sunset') {
         area.classList.add('meadow-sunset');
-        showToast('🌇 夕陽西下，動物們準備看晚霞啦！', 'success');
+        showToast('🌇 夕陽西下，背景已染成溫暖晚霞！', 'success');
       } else if (mode === 'night') {
         area.classList.add('meadow-night');
         showToast('🌙 星空夜晚來臨，輕輕摸摸睡覺的動物吧！', 'success');
       } else if (mode === 'rain') {
+        area.classList.add('meadow-rain');
         rainContainer = document.createElement('div');
         rainContainer.className = 'fixed inset-0 pointer-events-none z-50 overflow-hidden';
         for (let i = 0; i < 36; i++) {
@@ -163,7 +162,7 @@
           rainContainer.appendChild(drop);
         }
         document.body.appendChild(rainContainer);
-        showToast('🌧️ 下起毛毛雨了，動物們玩水好開心！', 'success');
+        showToast('🌧️ 下起毛毛雨了，背景轉為陰雨氛圍！', 'success');
       } else {
         showToast('☀️ 陽光普照的好天氣！', 'success');
       }
@@ -173,254 +172,61 @@
       if (document.getElementById('zooInteractiveToolbar')) return;
       const bar = document.createElement('div');
       bar.id = 'zooInteractiveToolbar';
-      bar.className = 'fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-1.5 bg-white/90 backdrop-blur-md px-3 py-2 rounded-2xl shadow-lg border border-amber-200 text-xs font-bold text-amber-900';
+      bar.className = 'fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-1.5 bg-white/90 backdrop-blur-md px-3 py-2 rounded-2xl shadow-lg border border-sky-200 text-xs font-bold text-slate-800 max-w-[95vw]';
       bar.innerHTML = `
-        <span class="mr-1">天氣：</span>
-        <button data-weather="sunny" class="px-2 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 transition">☀️ 晴天</button>
-        <button data-weather="sunset" class="px-2 py-1 rounded-xl bg-orange-100 hover:bg-orange-200 transition">🌇 夕陽</button>
-        <button data-weather="night" class="px-2 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200 transition">🌙 夜晚</button>
-        <button data-weather="rain" class="px-2 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 transition">🌧️ 下雨</button>
-        <span class="ml-2 px-2 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">💥 目擊爆破：<b id="boomCounterVal">0</b></span>
+        <span class="px-2 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-800" id="tempDisplayVal">❄️ 17°C 涼爽冬天</span>
+        <input id="tempRangeSlider" type="range" min="0" max="40" value="17" class="w-24 accent-sky-500 cursor-pointer" title="拖曳調整氣溫">
+        <button data-temp="8" class="px-2 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 transition">8°C</button>
+        <button data-temp="17" class="px-2 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 transition">17°C 冬天</button>
+        <button data-temp="28" class="px-2 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 transition">28°C</button>
+        <span class="ml-1 px-2 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">⭐ 園區人氣：<b id="popularityCounterVal">0</b></span>
+        <span class="ml-1 px-2 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">💥 目擊爆破：<b id="boomCounterVal">0</b></span>
       `;
       document.body.appendChild(bar);
-      bar.querySelectorAll('button[data-weather]').forEach(btn => {
-        btn.addEventListener('click', () => applyWeather(btn.dataset.weather));
+
+      const slider = bar.querySelector('#tempRangeSlider');
+      slider.addEventListener('input', (e) => applyTemperature(e.target.value, true));
+      slider.addEventListener('change', (e) => applyTemperature(e.target.value, false));
+
+      bar.querySelectorAll('button[data-temp]').forEach(btn => {
+        btn.addEventListener('click', () => applyTemperature(btn.dataset.temp, false));
       });
+
+      // 預設套用今天 17°C 冬天背景
+      applyTemperature(17, true);
     }
-
-    // 確保頁面載入後自動掛載互動工具列
-    setTimeout(injectInteractiveToolbar, 600);
-
-    function triggerShutterFlash() {
 <!-- ... existing code ... -->
-    function playPatSound() {
-      try {
-        if (typeof Tone === 'undefined') return;
-        const synth = new Tone.Synth({ oscillator: { type: 'sine' } }).toDestination();
-        synth.triggerAttackRelease('E5', '0.08', undefined, 0.18);
-      } catch (e) {}
-    }
-
-    function playBoomSound() {
-      try {
-        if (typeof Tone === 'undefined') return;
-        const noise = new Tone.NoiseSynth({
-          noise: { type: 'brown' },
-          envelope: { attack: 0.01, decay: 0.38, sustain: 0 }
-        }).toDestination();
-        noise.triggerAttackRelease('0.35', undefined, 0.35);
-      } catch (e) {}
-    }
-
-    /***********************************************************
-     * 4. 資料儲存與讀取 (localStorage)
-<!-- ... existing code ... -->
-      let stage = { label: '🥚 寶寶', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200', isJuvenile: false };
-      if (totalHours >= 72) {
-        stage = { label: '👑 傳奇大隻佬', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200', isJuvenile: false };
-      } else if (totalHours >= 24) {
-        stage = { label: '🌟 成年', badgeClass: 'bg-orange-50 text-orange-700 border-orange-200', isJuvenile: false };
-      } else if (totalHours >= 6) {
-        stage = { label: '🌿 少年', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200', isJuvenile: false };
-      } else if (totalHours >= 1) {
-        stage = { label: '🐣 幼年', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200', isJuvenile: true };
-      }
-
-      // 只要是「幼年」型態，體型直接變成 3 倍大！
-      const finalScale = stage.isJuvenile ? Number((scale * 3).toFixed(3)) : scale;
-      const finalWalkerScale = stage.isJuvenile ? Number((walkerScale * 3).toFixed(3)) : walkerScale;
-
-      return { ...stage, scale: finalScale, walkerScale: finalWalkerScale, growthPct: Math.round(growthProgress * 100) };
-    }
-
-    // 偵測照片主色調與亮度，智慧配對最像的動物（自動避開已擁有的重複動物）
-<!-- ... existing code ... -->
-      state.pets.forEach((pet) => {
-        const stage = getGrowthStage(pet);
-        if (walkersMap.has(pet.uid)) {
-          // 即時更新散步區動物的成長體型與是否為幼年型態！
-          const existing = walkersMap.get(pet.uid);
-          existing.scale = stage.walkerScale;
-          existing.isJuvenile = stage.isJuvenile;
-          existing.spriteEl.style.fontSize = `${2.6 * stage.walkerScale}rem`;
-          return;
-        }
-        const sp = getSpecies(pet.speciesId);
-
-        const el = document.createElement('div');
-        el.className = 'walker-pet walker-spawn';
-        el.innerHTML = `
-          <div class="walker-inner flex flex-col items-center">
-            <div class="walker-sprite leading-none drop-shadow-md transition-transform duration-150" style="font-size: ${2.6 * stage.walkerScale}rem;">
-              ${sp.emoji}
-            </div>
-            <div class="mt-0.5 px-2 py-0.5 rounded-full bg-white/90 border border-zoo-woodLight text-[10px] font-black text-zoo-woodDark shadow-sm whitespace-nowrap">
-              ${sp.name}
-            </div>
-          </div>
-        `;
-
-        const spriteEl = el.querySelector('.walker-sprite');
-
-        const startX = 10 + Math.random() * 76;
-        const startY = 44 + Math.random() * 48;
-
-        const walker = {
-          uid: pet.uid,
-          el,
-          spriteEl,
           scale: stage.walkerScale,
           isJuvenile: stage.isJuvenile,
+          popularity: 0,
           isExploding: false,
-          isDragging: false,
-          comboCount: 0,
-          comboTimer: null,
-          chatCooldown: 4 + Math.random() * 6,
-          x: startX,
-          y: startY,
-          targetX: startX,
-          targetY: startY,
-          facing: Math.random() > 0.5 ? 1 : -1,
-          speed: 7 + Math.random() * 5,
-          pauseTimer: 0.4 + Math.random() * 1.8,
-          isMoving: false,
-          bubbleTimeout: null,
-          jumpTimeout: null
-        };
-
-        // 互動增強：支援滑鼠／觸控「抓起來拖曳」與「連擊撫摸轉圈圈」
-        el.style.cursor = 'grab';
-        el.style.touchAction = 'none';
-        let dragMoved = false;
-
-        el.addEventListener('pointerdown', (ev) => {
-          if (walker.isExploding) return;
-          walker.isDragging = true;
-          dragMoved = false;
-          el.setPointerCapture(ev.pointerId);
-          spriteEl.classList.add('is-dragged');
-          showWalkerBubble(walker, '哇啊！飛起來了～');
-        });
-
-        el.addEventListener('pointermove', (ev) => {
-          if (!walker.isDragging) return;
-          dragMoved = true;
-          const parentRect = el.parentElement.getBoundingClientRect();
-          const nx = Math.max(6, Math.min(92, ((ev.clientX - parentRect.left) / parentRect.width) * 100));
-          const ny = Math.max(36, Math.min(94, ((ev.clientY - parentRect.top) / parentRect.height) * 100));
-          walker.x = nx;
-          walker.y = ny;
-          walker.targetX = nx;
-          walker.targetY = ny;
-          el.style.left = `${nx}%`;
-          el.style.top = `${ny}%`;
-        });
-
-        const endDrag = () => {
-          if (!walker.isDragging) return;
-          walker.isDragging = false;
-          spriteEl.classList.remove('is-dragged');
+<!-- ... existing code ... -->
           if (!dragMoved) {
+            // 撫摸增加人氣，動物會隨人氣越變越大！
+            addPetPopularity(walker, 1);
+
             // 連擊撫摸 Combo 判定
             walker.comboCount = (walker.comboCount || 0) + 1;
             clearTimeout(walker.comboTimer);
             walker.comboTimer = setTimeout(() => { walker.comboCount = 0; }, 1200);
 
             if (walker.comboCount >= 3) {
+              addPetPopularity(walker, 2);
               spriteEl.classList.add('is-spinning');
               setTimeout(() => spriteEl.classList.remove('is-spinning'), 580);
               const rect = el.getBoundingClientRect();
               spawnHearts(rect.left + rect.width / 2, rect.top, 8);
-              showWalkerBubble(walker, `超開心！連擊 x${walker.comboCount} 💖`);
+              showWalkerBubble(walker, `超開心！人氣 +3 (x${walker.comboCount} 💖)`);
+            } else {
+              showWalkerBubble(walker, `謝謝摸摸！人氣 ${walker.popularity} ⭐`);
             }
           } else {
             showWalkerBubble(walker, '呼～安全降落！');
           }
-        };
-        el.addEventListener('pointerup', endDrag);
-        el.addEventListener('pointercancel', endDrag);
-
-        el.style.left = `${walker.x}%`;
 <!-- ... existing code ... -->
-      for (const w of walkersMap.values()) {
-        if (w.isExploding || w.isDragging) continue;
-
-        // 互動增強：動物之間走很近時會互相打招呼聊天！
-        w.chatCooldown = Math.max(0, (w.chatCooldown || 0) - dt);
-        if (w.chatCooldown <= 0) {
-          for (const other of walkersMap.values()) {
-            if (other.uid === w.uid || other.isExploding || other.isDragging) continue;
-            const d = Math.hypot(other.x - w.x, other.y - w.y);
-            if (d < 14) {
-              const msgs = ['早安呀～ 🎵', '一起去散步！', '今天天氣真好！', '有看到點心嗎？', '你長好大隻喔！'];
-              showWalkerBubble(w, msgs[Math.floor(Math.random() * msgs.length)]);
-              w.chatCooldown = 10 + Math.random() * 8;
-              other.chatCooldown = 8 + Math.random() * 6;
-              break;
-            }
-          }
-        }
-
-        if (w.pauseTimer > 0) {
-          w.pauseTimer -= dt;
-          w.spriteEl.classList.remove('is-walking');
-          if (w.pauseTimer <= 0) {
-            w.targetX = 8 + Math.random() * 82;
-            w.targetY = 40 + Math.random() * 52;
-            w.isMoving = true;
-            w.facing = w.targetX >= w.x ? 1 : -1;
-          }
-        } else if (w.isMoving) {
-          // 幼年型態（3倍大）走路走到一半有高機率會「蹦！」爆炸，並產生衝擊波彈飛附近的動物！
-          if (w.isJuvenile && Math.random() < 0.008) {
-            w.isExploding = true;
-            w.isMoving = false;
-            w.spriteEl.classList.remove('is-walking');
-            w.spriteEl.classList.add('is-exploding');
-            const rect = w.el.getBoundingClientRect();
-            spawnExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
-            playBoomSound();
-            showWalkerBubble(w, '💥 蹦！！太大隻爆炸啦！');
-
-            // 更新爆破目擊統計
+            // 更新爆破目擊統計與人氣
             boomCount++;
             const counterEl = document.getElementById('boomCounterVal');
             if (counterEl) counterEl.textContent = boomCount;
-
-            // 衝擊波：彈飛附近的其他動物！
-            for (const other of walkersMap.values()) {
-              if (other.uid === w.uid || other.isExploding || other.isDragging) continue;
-              const distToBoom = Math.hypot(other.x - w.x, other.y - w.y);
-              if (distToBoom < 34) {
-                const angle = Math.atan2(other.y - w.y, other.x - w.x);
-                other.x = Math.max(8, Math.min(90, other.x + Math.cos(angle) * 16));
-                other.y = Math.max(40, Math.min(92, other.y + Math.sin(angle) * 16));
-                other.el.style.left = `${other.x}%`;
-                other.el.style.top = `${other.y}%`;
-                other.spriteEl.classList.add('is-knocked');
-                setTimeout(() => other.spriteEl.classList.remove('is-knocked'), 560);
-                showWalkerBubble(other, '嚇死我啦！！');
-              }
-            }
-
-            setTimeout(() => {
-              w.spriteEl.classList.remove('is-exploding');
-              w.isExploding = false;
-              w.pauseTimer = 1.4 + Math.random() * 1.5;
-            }, 950);
-            continue;
-          }
-
-          const dx = w.targetX - w.x;
-          const dy = w.targetY - w.y;
-          const dist = Math.hypot(dx, dy);
-<!-- ... existing code ... -->
-      document.getElementById('devGrowPetsBtn').addEventListener('click', () => {
-        state.pets.forEach(p => {
-          p.growthBonus = Math.min(4, (p.growthBonus || 0) + 1);
-        });
-        saveState();
-        renderZoo();
-        showToast('🌱 施展了成長魔法！園區裡的所有動物都長大一階段囉！', 'success');
-      });
+            addPetPopularity(w, 3);
 <!-- ... existing code ... -->
