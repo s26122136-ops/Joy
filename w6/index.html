@@ -1,36 +1,55 @@
-/* 依氣溫變化的背景特效 */
-    body.bg-temp-freezing {
-      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #f8fafc 100%) !important;
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咔嚓！快樂動物園 - 拍照養寵物互動網頁</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts (Noto Sans TC) -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
       transition: background 0.9s ease;
+    }
+
+    /* 依氣溫變化的背景特效 */
+    body.bg-temp-freezing {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #f8fafc 100%);
     }
     body.bg-temp-winter {
-      background: linear-gradient(180deg, #cbd5e1 0%, #dbeafe 50%, #f1f5f9 100%) !important;
-      transition: background 0.9s ease;
+      background: linear-gradient(180deg, #cbd5e1 0%, #dbeafe 50%, #f1f5f9 100%);
     }
     body.bg-temp-cool {
-      background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 55%, #fef9c3 100%) !important;
-      transition: background 0.9s ease;
+      background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 55%, #fef9c3 100%);
     }
     body.bg-temp-warm {
-      background: linear-gradient(180deg, #fef08a 0%, #ffedd5 55%, #dcfce7 100%) !important;
-      transition: background 0.9s ease;
+      background: linear-gradient(180deg, #fef08a 0%, #ffedd5 55%, #dcfce7 100%);
     }
     body.bg-temp-hot {
-      background: linear-gradient(180deg, #fdba74 0%, #fecaca 50%, #fef08a 100%) !important;
-      transition: background 0.9s ease;
+      background: linear-gradient(180deg, #fdba74 0%, #fecaca 50%, #fef08a 100%);
     }
-    .meadow-winter {
-      filter: saturate(0.75) brightness(0.96) hue-rotate(10deg);
+
+    /* 散步區草地濾鏡隨氣溫變化 */
+    .meadow-area {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255,255,255,0.45) 0%, transparent 25%),
+        radial-gradient(ellipse at 78% 72%, #38bdf8 0%, #0ea5e9 55%, transparent 56%),
+        linear-gradient(180deg, #86efac 0%, #4ade80 65%, #22c55e 100%);
       transition: filter 0.8s ease;
+      overflow: hidden;
+      touch-action: none;
     }
-    .meadow-freezing {
-      filter: saturate(0.6) brightness(1.04) contrast(1.02) hue-rotate(15deg);
-      transition: filter 0.8s ease;
-    }
-    .meadow-hot {
-      filter: sepia(0.2) saturate(1.25) brightness(1.03);
-      transition: filter 0.8s ease;
-    }
+    .meadow-winter { filter: saturate(0.75) brightness(0.96) hue-rotate(10deg); }
+    .meadow-freezing { filter: saturate(0.55) brightness(1.06) contrast(1.02) hue-rotate(18deg); }
+    .meadow-hot { filter: sepia(0.2) saturate(1.25) brightness(1.03); }
+
+    /* 飄雪動畫 */
     @keyframes snowFall {
       0% { transform: translateY(-20px) translateX(0); opacity: 0.9; }
       100% { transform: translateY(105vh) translateX(24px); opacity: 0.25; }
@@ -43,44 +62,472 @@
       user-select: none;
       animation: snowFall linear infinite;
     }
-    /* 天氣切換特效（同步變換整體背景與散步區氛圍） */
-    body.bg-weather-sunny {
-    // 互動增強：依氣溫變化背景（預設 17°C 冬天）、天氣系統、爆破統計與人氣值
+
+    /* 動物散步與互動動畫 */
+    .walker {
+      position: absolute;
+      user-select: none;
+      cursor: grab;
+      transition: transform 0.15s ease;
+      z-index: 10;
+    }
+    .walker:active { cursor: grabbing; z-index: 30; }
+    .walker-sprite {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,0.18));
+      transition: font-size 0.35s ease, transform 0.25s ease;
+    }
+    @keyframes happySpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.28); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .is-spinning { animation: happySpin 0.55s ease; }
+
+    @keyframes boomShake {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.25) rotate(-12deg); }
+      50% { transform: scale(1.5) rotate(12deg); }
+      75% { transform: scale(1.35) rotate(-8deg); }
+    }
+    .is-exploding { animation: boomShake 0.45s ease infinite; }
+
+    /* 對話氣泡 */
+    .walker-bubble {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-bottom: 6px;
+      background: rgba(255,255,255,0.96);
+      color: #1e293b;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .walker-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    /* 愛心飄浮 */
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-60px) scale(1.35); opacity: 0; }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      font-size: 20px;
+      z-index: 60;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-temp-winter text-slate-800 pb-24">
+
+  <!-- 頂部標題與統計欄 -->
+  <header class="max-w-5xl mx-auto px-4 pt-6 pb-4">
+    <div class="bg-white/85 backdrop-blur-md rounded-3xl p-4 sm:p-5 shadow-lg border border-amber-200/80 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-2xl shadow">
+          📸
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-emerald-900 tracking-tight">咔嚓！快樂動物園</h1>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">拍照無限制・偵測不重複萌寵・隨時間與人氣長大</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="px-3 py-1.5 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+          🐾 收集：<b id="petCountText">0</b> / <b id="speciesTotalText">55</b>
+        </span>
+        <span class="px-3 py-1.5 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200">
+          📸 拍照：<b id="photoCountText">0</b>
+        </span>
+        <span class="px-3 py-1.5 rounded-2xl bg-sky-50 text-sky-800 border border-sky-200">
+          ⏳ 活力倒數：<b id="penaltyTimerText">03:00:00</b>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 space-y-6">
+
+    <!-- 拍照領養區 -->
+    <section class="bg-white/85 backdrop-blur-md rounded-3xl p-5 shadow-lg border border-white">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 class="text-lg font-black text-emerald-900">📷 拍照偵測領養</h2>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+          ✨ 拍照冷卻已改為無限制！
+        </span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4 items-center">
+        <!-- 相機預覽區 -->
+        <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center border-2 border-amber-200">
+          <video id="cameraVideo" class="w-full h-full object-cover hidden" autoplay playsinline muted></video>
+          <canvas id="captureCanvas" class="hidden"></canvas>
+          <div id="cameraPlaceholder" class="text-center text-slate-300 p-4">
+            <div class="text-4xl mb-2">🌿</div>
+            <p class="text-sm font-medium">開啟相機、上傳照片或使用模擬快門<br>系統會依色調配對最像的新動物！</p>
+          </div>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button id="openCameraBtn" class="flex-1 min-w-[140px] py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow transition">
+              🎥 開啟相機
+            </button>
+            <button id="snapPhotoBtn" class="flex-1 min-w-[140px] py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold shadow transition hidden">
+              📸 咔嚓拍照！
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <label class="flex-1 min-w-[140px] py-3 px-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold shadow text-center cursor-pointer transition">
+              🖼️ 上傳照片偵測
+              <input id="uploadInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="mockSnapBtn" class="flex-1 min-w-[140px] py-3 px-4 rounded-2xl bg-orange-400 hover:bg-orange-500 text-white font-bold shadow transition">
+              ✨ 模擬快門拍照
+            </button>
+          </div>
+
+          <!-- 3小時活力進度條 -->
+          <div class="pt-2">
+            <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+              <span>超過 3 小時未拍照會扣 1 隻寵物</span>
+              <span id="vitalityPercentText">100%</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+              <div id="vitalityBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 動物園生態散步區 -->
+    <section class="bg-white/85 backdrop-blur-md rounded-3xl p-5 shadow-lg border border-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-lg font-black text-emerald-900">🐾 動物園生態散步區</h2>
+        <p class="text-xs font-bold text-slate-600">
+          點動物摸摸加人氣・長按拖曳抓起來飛・🐣幼年3倍大走路會爆炸！
+        </p>
+      </div>
+
+      <div id="meadowArea" class="meadow-area meadow-winter w-full h-80 sm:h-96 rounded-3xl border-4 border-amber-700/30 shadow-inner">
+        <!-- 裝飾元素 -->
+        <div class="absolute top-3 left-4 text-4xl pointer-events-none opacity-90">🌲</div>
+        <div class="absolute top-6 left-16 text-3xl pointer-events-none opacity-85">🌳</div>
+        <div class="absolute bottom-4 right-6 text-4xl pointer-events-none opacity-90">🪵</div>
+        <div class="absolute top-5 right-8 text-2xl pointer-events-none opacity-80">☁️</div>
+        <div id="walkersLayer" class="absolute inset-0"></div>
+      </div>
+    </section>
+
+    <!-- 我的動物大家庭（卡片區） -->
+    <section class="bg-white/85 backdrop-blur-md rounded-3xl p-5 shadow-lg border border-white">
+      <h2 class="text-lg font-black text-emerald-900 mb-4">🏡 我的動物大家庭</h2>
+      <div id="petGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- 體驗測試工具 -->
+    <details class="bg-white/80 backdrop-blur-md rounded-3xl p-4 shadow border border-slate-200">
+      <summary class="cursor-pointer font-bold text-slate-700 text-sm select-none">
+        🛠️ 體驗測試工具（點擊展開）
+      </summary>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button id="testGrowBtn" class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold transition">
+          🌱 讓所有動物長大 1 階段
+        </button>
+        <button id="testJuvenileBtn" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+          🐣 把全部變成幼年 3 倍大（看爆炸！）
+        </button>
+        <button id="testPenaltyBtn" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-bold transition">
+          ⏰ 模擬超過 3 小時未拍照（扣 1 隻）
+        </button>
+        <button id="testResetBtn" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+          🔄 重置動物園資料
+        </button>
+      </div>
+    </details>
+  </main>
+
+  <!-- 底部浮動氣溫與人氣工具列 -->
+  <div id="zooInteractiveToolbar" class="fixed bottom-4 left-4 right-4 sm:right-auto z-50 flex flex-wrap items-center gap-1.5 bg-white/90 backdrop-blur-md px-3 py-2 rounded-2xl shadow-lg border border-sky-200 text-xs font-bold text-slate-800">
+    <span class="px-2 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-800" id="tempDisplayVal">❄️ 17°C 涼爽冬天</span>
+    <input id="tempRangeSlider" type="range" min="0" max="40" value="17" class="w-24 accent-sky-500 cursor-pointer" title="拖曳調整氣溫">
+    <button data-temp="8" class="px-2 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 transition">8°C</button>
+    <button data-temp="17" class="px-2 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 transition">17°C 冬天</button>
+    <button data-temp="28" class="px-2 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 transition">28°C</button>
+    <span class="px-2 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">⭐ 園區人氣：<b id="popularityCounterVal">0</b></span>
+    <span class="px-2 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">💥 目擊爆破：<b id="boomCounterVal">0</b></span>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==============================
+    // 1. 可愛水豚 SVG（頭頂小橘子）
+    // ==============================
+    const CAPYBARA_SVG = `
+      <svg viewBox="0 0 100 100" class="w-[1em] h-[1em] inline-block" aria-label="淡定水豚君">
+        <ellipse cx="50" cy="60" rx="36" ry="26" fill="#a47148" />
+        <ellipse cx="26" cy="52" rx="18" ry="15" fill="#b07d56" />
+        <circle cx="34" cy="39" r="5" fill="#7f5539" />
+        <ellipse cx="16" cy="56" rx="6" ry="4" fill="#5c3d2e" />
+        <path d="M22 49 Q26 46 30 49" stroke="#2f1f16" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="36" cy="83" rx="6" ry="4" fill="#7f5539" />
+        <ellipse cx="66" cy="83" rx="6" ry="4" fill="#7f5539" />
+        <!-- 頭頂招牌小橘子 -->
+        <circle cx="26" cy="34" r="7" fill="#fb923c" />
+        <path d="M26 27 Q31 23 33 27 Q29 29 26 27" fill="#22c55e" />
+      </svg>
+    `;
+
+    // ==============================
+    // 2. 55 種不重複動物圖鑑
+    // ==============================
+    const ANIMAL_SPECIES = [
+      { id: 'capybara', name: '淡定水豚君', emoji: 'CAPY', svg: CAPYBARA_SVG, color: 'brown', quotes: ['泡溫泉好舒服～', '頭頂橘子很穩吧', '淡定面對一切'] },
+      { id: 'red_panda', name: '蓬尾小熊貓', emoji: '🐼', color: 'warm', quotes: ['看我站起來威嚇！', '想吃竹子點心'] },
+      { id: 'penguin', name: '國王企鵝', emoji: '🐧', color: 'blue', quotes: ['這天氣剛好！', '搖搖擺擺散步去'] },
+      { id: 'alpaca', name: '雲朵羊駝', emoji: '🦙', color: 'white', quotes: ['今天毛很蓬鬆', '噗～跟你打招呼'] },
+      { id: 'meerkat', name: '哨兵狐獴', emoji: '🐿️', color: 'brown', quotes: ['站高高把風中', '報告！安全！'] },
+      { id: 'koala', name: '愛睡無尾熊', emoji: '🐨', color: 'cool', quotes: ['再睡五分鐘...', '尤加利葉好香'] },
+      { id: 'giraffe', name: '星空長頸鹿', emoji: '🦒', color: 'warm', quotes: ['上面空氣真好', '我看到遠方的樹囉'] },
+      { id: 'sloth', name: '慢活樹懶', emoji: '🦥', color: 'brown', quotes: ['慢...慢...走...', '不急嘛～'] },
+      { id: 'otter', name: '牽手小海獺', emoji: '🦦', color: 'blue', quotes: ['我的小石頭呢？', '牽著手才不會漂走'] },
+      { id: 'fox', name: '耳廓小狐狸', emoji: '🦊', color: 'warm', quotes: ['我的耳朵超大！', '聽到點心聲音了'] },
+      { id: 'elephant', name: '微笑小象', emoji: '🐘', color: 'cool', quotes: ['呼噜噜～', '要一起噴水嗎？'] },
+      { id: 'raccoon', name: '愛洗浣熊', emoji: '🦝', color: 'cool', quotes: ['先洗一下手手', '棉花糖不能洗啦'] },
+      { id: 'rabbit', name: '棉花小白兔', emoji: '🐰', color: 'white', quotes: ['蹦蹦跳跳！', '紅蘿蔔在哪呀'] },
+      { id: 'hedgehog', name: '圓滾小刺蝟', emoji: '🦔', color: 'brown', quotes: ['小心刺刺喔', '縮成一顆小毛球'] },
+      { id: 'lion', name: '暖陽小獅子', emoji: '🦁', color: 'warm', quotes: ['嗷嗚～我很兇喔', '太陽曬得暖呼呼'] },
+      { id: 'tiger', name: '條紋小老虎', emoji: '🐯', color: 'warm', quotes: ['其實我是大貓咪'] },
+      { id: 'leopard', name: '閃電小花豹', emoji: '🐆', color: 'warm', quotes: ['我是園區短跑冠軍'] },
+      { id: 'wolf', name: '冰原小狼', emoji: '🐺', color: 'blue', quotes: ['嗷嗚～月亮出來了嗎'] },
+      { id: 'polar_bear', name: '雪球北極熊', emoji: '🐻‍❄️', color: 'white', quotes: ['17度好涼爽！'] },
+      { id: 'bear', name: '蜂蜜棕熊', emoji: '🐻', color: 'brown', quotes: ['聞到蜂蜜味道了'] },
+      { id: 'panda', name: '滾滾大熊貓', emoji: '🐼', color: 'white', quotes: ['滾來滾去真開心'] },
+      { id: 'deer', name: '森林梅花鹿', emoji: '🦌', color: 'brown', quotes: ['踩著落葉散步'] },
+      { id: 'zebra', name: '條紋小斑馬', emoji: '🦓', color: 'white', quotes: ['猜猜我是黑底還是白底'] },
+      { id: 'hippo', name: '泡水小河馬', emoji: '🦛', color: 'cool', quotes: ['嘴巴張大大！'] },
+      { id: 'rhino', name: '重裝小犀牛', emoji: '🦏', color: 'cool', quotes: ['我其實很溫柔的'] },
+      { id: 'kangaroo', name: '彈跳袋鼠', emoji: '🦘', color: 'brown', quotes: ['口袋裡藏著點心'] },
+      { id: 'gorilla', name: '壯壯大猩猩', emoji: '🦍', color: 'cool', quotes: ['捶胸打招呼！'] },
+      { id: 'monkey', name: '調皮小猴子', emoji: '🐒', color: 'brown', quotes: ['想吃香蕉～'] },
+      { id: 'dog', name: '元氣小柴犬', emoji: '🐶', color: 'warm', quotes: ['汪汪！陪我玩球'] },
+      { id: 'cat', name: '優雅小橘貓', emoji: '🐱', color: 'warm', quotes: ['喵～准你摸一下'] },
+      { id: 'hamster', name: '貪吃小倉鼠', emoji: '🐹', color: 'warm', quotes: ['臉頰塞滿瓜子了'] },
+      { id: 'squirrel', name: '橡果小松鼠', emoji: '🐿️', color: 'brown', quotes: ['冬天要存糧囉'] },
+      { id: 'beaver', name: '建築師河狸', emoji: '🦫', color: 'brown', quotes: ['水壩蓋好啦'] },
+      { id: 'pig', name: '粉紅小豬', emoji: '🐷', color: 'warm', quotes: ['吃飽就想睡覺'] },
+      { id: 'cow', name: '斑點小乳牛', emoji: '🐮', color: 'white', quotes: ['哞～早安呀'] },
+      { id: 'sheep', name: '蓬鬆小綿羊', emoji: '🐑', color: 'white', quotes: ['數到我就會想睡喔'] },
+      { id: 'horse', name: '草原小馬', emoji: '🐴', color: 'brown', quotes: ['噠噠噠奔跑中'] },
+      { id: 'camel', name: '沙漠駱駝', emoji: '🐫', color: 'warm', quotes: ['我很耐走的'] },
+      { id: 'owl', name: '智慧貓頭鷹', emoji: '🦉', color: 'brown', quotes: ['咕咕～晚安'] },
+      { id: 'eagle', name: '天空小老鷹', emoji: '🦅', color: 'brown', quotes: ['巡視整座動物園'] },
+      { id: 'duck', name: '搖擺小鴨子', emoji: '🦆', color: 'green', quotes: ['呱呱～要去游泳'] },
+      { id: 'swan', name: '優雅白天鵝', emoji: '🦢', color: 'white', quotes: ['水上芭蕾開始囉'] },
+      { id: 'flamingo', name: '粉紅紅鶴', emoji: '🦩', color: 'warm', quotes: ['單腳站立超穩'] },
+      { id: 'peacock', name: '華麗孔雀', emoji: '🦚', color: 'green', quotes: ['看我開屏！'] },
+      { id: 'parrot', name: '學舌小鸚鵡', emoji: '🦜', color: 'green', quotes: ['你今天拍了嗎？'] },
+      { id: 'seal', name: '圓滾海豹', emoji: '🦭', color: 'blue', quotes: ['啪啪啪拍肚皮'] },
+      { id: 'dolphin', name: '微笑海豚', emoji: '🐬', color: 'blue', quotes: ['跳出水面囉'] },
+      { id: 'whale', name: '噴水小鯨魚', emoji: '🐳', color: 'blue', quotes: ['噗嘶～噴水彩虹'] },
+      { id: 'turtle', name: '長壽小海龜', emoji: '🐢', color: 'green', quotes: ['慢慢來比較快'] },
+      { id: 'frog', name: '大眼小青蛙', emoji: '🐸', color: 'green', quotes: ['呱～快下雨了嗎'] },
+      { id: 'dino', name: '迷你小暴龍', emoji: '🦖', color: 'green', quotes: ['手短短但很可愛'] },
+      { id: 'unicorn', name: '夢幻獨角獸', emoji: '🦄', color: 'white', quotes: ['灑滿彩虹星星'] },
+      { id: 'dragon', name: '暖呼呼小龍', emoji: '🐉', color: 'green', quotes: ['噴出溫暖小火花'] },
+      { id: 'bee', name: '嗡嗡小蜜蜂', emoji: '🐝', color: 'warm', quotes: ['採花蜜好忙喔'] },
+      { id: 'butterfly', name: '花園小蝴蝶', emoji: '🦋', color: 'blue', quotes: ['翩翩起舞中'] }
+    ];
+
+    const STORAGE_KEY = 'happy_zoo_github_v1';
+    const PENALTY_MS = 3 * 60 * 60 * 1000; // 3 小時未拍照扣 1 隻
+
+    let state = {
+      pets: [],
+      lastPhotoAt: Date.now(),
+      totalPhotos: 0
+    };
+
     let currentTemp = 17;
-    let currentWeather = 'sunny';
     let boomCount = 0;
     let totalPopularity = 0;
-    let rainContainer = null;
     let snowContainer = null;
+    let walkers = [];
+    let cameraStream = null;
 
+    // ==============================
+    // 3. 工具函式與音效
+    // ==============================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const color = type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-rose-600' : 'bg-slate-800';
+      el.className = `${color} text-white px-4 py-2.5 rounded-2xl shadow-lg text-sm font-bold pointer-events-auto transition-all`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function playBoomSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(36, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function spawnHearts(x, y, count = 5) {
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement('div');
+        h.className = 'floating-heart';
+        h.textContent = i % 2 === 0 ? '💖' : '⭐';
+        h.style.left = `${x + (Math.random() - 0.5) * 44}px`;
+        h.style.top = `${y + (Math.random() - 0.5) * 20}px`;
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 950);
+      }
+    }
+
+    function getSpeciesById(id) {
+      return ANIMAL_SPECIES.find(s => s.id === id) || ANIMAL_SPECIES[0];
+    }
+
+    function renderAnimalVisual(species) {
+      return species.svg ? species.svg : species.emoji;
+    }
+
+    // 成長階段：依領養時間慢慢變大，幼年（1~6小時）特別為 3 倍大！
+    function getGrowthStage(pet) {
+      const hours = (Date.now() - pet.adoptedAt) / (1000 * 60 * 60);
+      if (hours < 1) {
+        return { label: '🥚 寶寶', scale: 0.78, isJuvenile: false };
+      } else if (hours < 6) {
+        return { label: '🐣 幼年 (3倍大!)', scale: 2.35, isJuvenile: true };
+      } else if (hours < 24) {
+        return { label: '🌱 少年', scale: 1.05, isJuvenile: false };
+      } else if (hours < 72) {
+        return { label: '🌟 成年', scale: 1.25, isJuvenile: false };
+      } else {
+        return { label: '👑 傳奇大隻佬', scale: 1.48, isJuvenile: false };
+      }
+    }
+
+    // ==============================
+    // 4. 資料儲存與初始化
+    // ==============================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function createDefaultPets() {
+      const now = Date.now();
+      return ['capybara', 'red_panda', 'penguin', 'alpaca'].map((id, i) => ({
+        uid: `init_${id}_${i}`,
+        speciesId: id,
+        adoptedAt: now - (i === 1 ? 2 : 0.2) * 60 * 60 * 1000, // 預設讓小熊貓示範幼年3倍大
+        popularity: 0
+      }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.pets) && parsed.pets.length > 0) {
+            state = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      state = {
+        pets: createDefaultPets(),
+        lastPhotoAt: Date.now(),
+        totalPhotos: 0
+      };
+      saveState();
+    }
+
+    // ==============================
+    // 5. 依氣溫變化背景 & 人氣
+    // ==============================
     function updatePopularityUI() {
-      const popEl = document.getElementById('popularityCounterVal');
-      if (popEl) popEl.textContent = totalPopularity;
+      const el = document.getElementById('popularityCounterVal');
+      if (el) el.textContent = totalPopularity;
     }
 
     function addPetPopularity(walker, amount = 1) {
       walker.popularity = (walker.popularity || 0) + amount;
+      walker.pet.popularity = walker.popularity;
       totalPopularity += amount;
       updatePopularityUI();
+      saveState();
 
-      // 依人氣變大：每 1 點人氣放大 0.08 倍（最高額外放大到 +2.2 倍，疊加原本成長體型）
+      // 依人氣變大
       const popBonus = Math.min(2.2, walker.popularity * 0.08);
-      const baseScale = walker.scale || 1;
-      walker.spriteEl.style.fontSize = `${2.6 * (baseScale + popBonus)}rem`;
+      walker.spriteEl.style.fontSize = `${2.4 * (walker.scale + popBonus)}rem`;
+    }
+
+    function spawnSnow(count = 14) {
+      if (snowContainer) { snowContainer.remove(); snowContainer = null; }
+      snowContainer = document.createElement('div');
+      snowContainer.className = 'fixed inset-0 pointer-events-none z-40 overflow-hidden';
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snow-flake';
+        flake.textContent = i % 3 === 0 ? '❄' : '•';
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.fontSize = `${10 + Math.random() * 12}px`;
+        flake.style.animationDuration = `${4 + Math.random() * 5}s`;
+        flake.style.animationDelay = `${Math.random() * 4}s`;
+        snowContainer.appendChild(flake);
+      }
+      document.body.appendChild(snowContainer);
     }
 
     function applyTemperature(tempC, silent = false) {
       currentTemp = Math.max(0, Math.min(40, Number(tempC)));
-      const area = document.getElementById('meadowArea') || document.querySelector('.meadow-area') || document.body;
-
+      const area = document.getElementById('meadowArea');
       document.body.classList.remove('bg-temp-freezing', 'bg-temp-winter', 'bg-temp-cool', 'bg-temp-warm', 'bg-temp-hot');
-      document.body.classList.remove('bg-weather-sunny', 'bg-weather-sunset', 'bg-weather-night', 'bg-weather-rain');
       area.classList.remove('meadow-winter', 'meadow-freezing', 'meadow-hot');
 
-      if (snowContainer) {
-        snowContainer.remove();
-        snowContainer = null;
-      }
+      if (snowContainer) { snowContainer.remove(); snowContainer = null; }
 
       let label = '';
       if (currentTemp <= 10) {
@@ -105,128 +552,375 @@
         label = `🥵 ${currentTemp}°C 炎熱酷暑`;
       }
 
-      const tempValEl = document.getElementById('tempDisplayVal');
-      const tempSlider = document.getElementById('tempRangeSlider');
-      if (tempValEl) tempValEl.textContent = label;
-      if (tempSlider && Number(tempSlider.value) !== currentTemp) tempSlider.value = currentTemp;
+      document.getElementById('tempDisplayVal').textContent = label;
+      const slider = document.getElementById('tempRangeSlider');
+      if (Number(slider.value) !== currentTemp) slider.value = currentTemp;
 
-      if (!silent) {
-        showToast(`氣溫已切換為 ${label}！`, 'success');
-      }
+      if (!silent) showToast(`氣溫已切換為 ${label}！`, 'success');
     }
 
-    function spawnSnow(count = 16) {
-      snowContainer = document.createElement('div');
-      snowContainer.className = 'fixed inset-0 pointer-events-none z-40 overflow-hidden';
-      for (let i = 0; i < count; i++) {
-        const flake = document.createElement('div');
-        flake.className = 'snow-flake';
-        flake.textContent = i % 3 === 0 ? '❄' : '•';
-        flake.style.left = `${Math.random() * 100}%`;
-        flake.style.fontSize = `${10 + Math.random() * 12}px`;
-        flake.style.animationDuration = `${4 + Math.random() * 5}s`;
-        flake.style.animationDelay = `${Math.random() * 4}s`;
-        snowContainer.appendChild(flake);
-      }
-      document.body.appendChild(snowContainer);
-    }
+    // ==============================
+    // 6. 偵測照片色調與領養（不重複）
+    // ==============================
+    function adoptRandomUnique(preferredColor = null) {
+      const owned = new Set(state.pets.map(p => p.speciesId));
+      let candidates = ANIMAL_SPECIES.filter(s => !owned.has(s.id));
 
-    function applyWeather(mode) {
-      currentWeather = mode;
-      const area = document.getElementById('meadowArea') || document.querySelector('.meadow-area') || document.body;
-      area.classList.remove('meadow-sunset', 'meadow-night', 'meadow-rain');
-      document.body.classList.remove('bg-weather-sunny', 'bg-weather-sunset', 'bg-weather-night', 'bg-weather-rain');
-      document.body.classList.add(`bg-weather-${mode}`);
+      state.totalPhotos += 1;
+      state.lastPhotoAt = Date.now();
 
-      if (rainContainer) {
-        rainContainer.remove();
-        rainContainer = null;
+      if (candidates.length === 0) {
+        saveState();
+        updateHeaderStats();
+        showToast('🏆 恭喜全圖鑑 55 種收集完畢！已為您重置活力倒數', 'success');
+        return;
       }
 
-      if (mode === 'sunset') {
-        area.classList.add('meadow-sunset');
-        showToast('🌇 夕陽西下，背景已染成溫暖晚霞！', 'success');
-      } else if (mode === 'night') {
-        area.classList.add('meadow-night');
-        showToast('🌙 星空夜晚來臨，輕輕摸摸睡覺的動物吧！', 'success');
-      } else if (mode === 'rain') {
-        area.classList.add('meadow-rain');
-        rainContainer = document.createElement('div');
-        rainContainer.className = 'fixed inset-0 pointer-events-none z-50 overflow-hidden';
-        for (let i = 0; i < 36; i++) {
-          const drop = document.createElement('div');
-          drop.className = 'rain-drop';
-          drop.style.left = `${Math.random() * 105}%`;
-          drop.style.animationDuration = `${0.6 + Math.random() * 0.5}s`;
-          drop.style.animationDelay = `${Math.random() * 1}s`;
-          rainContainer.appendChild(drop);
-        }
-        document.body.appendChild(rainContainer);
-        showToast('🌧️ 下起毛毛雨了，背景轉為陰雨氛圍！', 'success');
-      } else {
-        showToast('☀️ 陽光普照的好天氣！', 'success');
+      if (preferredColor) {
+        const matched = candidates.filter(s => s.color === preferredColor);
+        if (matched.length > 0) candidates = matched;
       }
-    }
 
-    function injectInteractiveToolbar() {
-      if (document.getElementById('zooInteractiveToolbar')) return;
-      const bar = document.createElement('div');
-      bar.id = 'zooInteractiveToolbar';
-      bar.className = 'fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-1.5 bg-white/90 backdrop-blur-md px-3 py-2 rounded-2xl shadow-lg border border-sky-200 text-xs font-bold text-slate-800 max-w-[95vw]';
-      bar.innerHTML = `
-        <span class="px-2 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-800" id="tempDisplayVal">❄️ 17°C 涼爽冬天</span>
-        <input id="tempRangeSlider" type="range" min="0" max="40" value="17" class="w-24 accent-sky-500 cursor-pointer" title="拖曳調整氣溫">
-        <button data-temp="8" class="px-2 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 transition">8°C</button>
-        <button data-temp="17" class="px-2 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 transition">17°C 冬天</button>
-        <button data-temp="28" class="px-2 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 transition">28°C</button>
-        <span class="ml-1 px-2 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">⭐ 園區人氣：<b id="popularityCounterVal">0</b></span>
-        <span class="ml-1 px-2 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">💥 目擊爆破：<b id="boomCounterVal">0</b></span>
-      `;
-      document.body.appendChild(bar);
-
-      const slider = bar.querySelector('#tempRangeSlider');
-      slider.addEventListener('input', (e) => applyTemperature(e.target.value, true));
-      slider.addEventListener('change', (e) => applyTemperature(e.target.value, false));
-
-      bar.querySelectorAll('button[data-temp]').forEach(btn => {
-        btn.addEventListener('click', () => applyTemperature(btn.dataset.temp, false));
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      state.pets.push({
+        uid: `pet_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        speciesId: chosen.id,
+        adoptedAt: Date.now(),
+        popularity: 0
       });
 
-      // 預設套用今天 17°C 冬天背景
-      applyTemperature(17, true);
+      saveState();
+      renderAll();
+      showToast(`🎉 偵測成功！歡迎新夥伴「${chosen.name}」！`, 'success');
     }
-<!-- ... existing code ... -->
-          scale: stage.walkerScale,
-          isJuvenile: stage.isJuvenile,
-          popularity: 0,
-          isExploding: false,
-<!-- ... existing code ... -->
-          if (!dragMoved) {
-            // 撫摸增加人氣，動物會隨人氣越變越大！
-            addPetPopularity(walker, 1);
 
-            // 連擊撫摸 Combo 判定
-            walker.comboCount = (walker.comboCount || 0) + 1;
+    function detectColorFromCanvas(canvas) {
+      const ctx = canvas.getContext('2d');
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let r = 0, g = 0, b = 0, count = 0;
+      for (let i = 0; i < data.length; i += 16) {
+        r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+      }
+      r /= count; g /= count; b /= count;
+      if (r > 205 && g > 205 && b > 205) return 'white';
+      if (b > r + 20 && b > g + 10) return 'blue';
+      if (g > r + 15 && g > b + 10) return 'green';
+      if (r > g + 25 && r > b + 35) return 'warm';
+      if (r > 100 && g > 70 && b < 90) return 'brown';
+      return 'cool';
+    }
+
+    // ==============================
+    // 7. 渲染介面與生態散步區
+    // ==============================
+    function updateHeaderStats() {
+      document.getElementById('petCountText').textContent = state.pets.length;
+      document.getElementById('speciesTotalText').textContent = ANIMAL_SPECIES.length;
+      document.getElementById('photoCountText').textContent = state.totalPhotos;
+    }
+
+    function renderPetGrid() {
+      const grid = document.getElementById('petGrid');
+      grid.innerHTML = '';
+      state.pets.forEach(pet => {
+        const sp = getSpeciesById(pet.speciesId);
+        const stage = getGrowthStage(pet);
+        const card = document.createElement('div');
+        card.className = 'bg-amber-50/80 border border-amber-200 rounded-2xl p-3 flex flex-col items-center text-center shadow-sm';
+        card.innerHTML = `
+          <div class="text-4xl mb-1 h-12 flex items-center justify-center">${renderAnimalVisual(sp)}</div>
+          <div class="font-black text-sm text-emerald-950">${sp.name}</div>
+          <div class="text-[11px] font-bold text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-full mt-1">${stage.label}</div>
+          <div class="text-[11px] font-bold text-slate-500 mt-1">⭐ 人氣 ${pet.popularity || 0}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function showWalkerBubble(walker, text) {
+      walker.bubbleEl.textContent = text;
+      walker.bubbleEl.classList.add('show');
+      clearTimeout(walker.bubbleTimer);
+      walker.bubbleTimer = setTimeout(() => walker.bubbleEl.classList.remove('show'), 2200);
+    }
+
+    function triggerBoom(w) {
+      if (w.isExploding) return;
+      w.isExploding = true;
+      w.spriteEl.classList.add('is-exploding');
+      showWalkerBubble(w, '💥 蹦！！幼年太大爆炸啦！');
+      playBoomSound();
+
+      boomCount++;
+      document.getElementById('boomCounterVal').textContent = boomCount;
+      addPetPopularity(w, 3);
+
+      // 衝擊波彈開附近的動物
+      walkers.forEach(other => {
+        if (other === w) return;
+        const dx = other.x - w.x;
+        const dy = other.y - w.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 180) {
+          other.vx = (dx / (dist || 1)) * 4.2;
+          other.vy = (dy / (dist || 1)) * 4.2;
+          showWalkerBubble(other, '哇啊啊！嚇死我啦！');
+        }
+      });
+
+      setTimeout(() => {
+        w.spriteEl.classList.remove('is-exploding');
+        w.isExploding = false;
+        showWalkerBubble(w, '呼～原地復活！');
+      }, 1100);
+    }
+
+    function renderWalkers() {
+      const layer = document.getElementById('walkersLayer');
+      const area = document.getElementById('meadowArea');
+      layer.innerHTML = '';
+      walkers = [];
+
+      const W = area.clientWidth || 600;
+      const H = area.clientHeight || 320;
+
+      state.pets.forEach(pet => {
+        const sp = getSpeciesById(pet.speciesId);
+        const stage = getGrowthStage(pet);
+        const el = document.createElement('div');
+        el.className = 'walker';
+
+        const bubbleEl = document.createElement('div');
+        bubbleEl.className = 'walker-bubble';
+
+        const spriteEl = document.createElement('div');
+        spriteEl.className = 'walker-sprite';
+        spriteEl.innerHTML = renderAnimalVisual(sp);
+
+        const popBonus = Math.min(2.2, (pet.popularity || 0) * 0.08);
+        spriteEl.style.fontSize = `${2.4 * (stage.scale + popBonus)}rem`;
+
+        el.appendChild(bubbleEl);
+        el.appendChild(spriteEl);
+        layer.appendChild(el);
+
+        const walker = {
+          pet, sp, el, spriteEl, bubbleEl,
+          x: 40 + Math.random() * Math.max(80, W - 120),
+          y: 40 + Math.random() * Math.max(80, H - 120),
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.1,
+          scale: stage.scale,
+          isJuvenile: stage.isJuvenile,
+          popularity: pet.popularity || 0,
+          isExploding: false,
+          isDragging: false,
+          comboCount: 0
+        };
+
+        // 拖曳與連擊撫摸互動
+        let dragMoved = false;
+        let startX = 0, startY = 0;
+
+        const onPointerDown = (e) => {
+          walker.isDragging = true;
+          dragMoved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          el.setPointerCapture(e.pointerId);
+        };
+
+        const onPointerMove = (e) => {
+          if (!walker.isDragging) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
+            dragMoved = true;
+            showWalkerBubble(walker, '哇啊！飛起來了～');
+          }
+          const rect = area.getBoundingClientRect();
+          walker.x = Math.max(20, Math.min(rect.width - 60, e.clientX - rect.left - 24));
+          walker.y = Math.max(20, Math.min(rect.height - 60, e.clientY - rect.top - 24));
+        };
+
+        const onPointerUp = (e) => {
+          if (!walker.isDragging) return;
+          walker.isDragging = false;
+          if (!dragMoved) {
+            addPetPopularity(walker, 1);
+            walker.comboCount++;
             clearTimeout(walker.comboTimer);
             walker.comboTimer = setTimeout(() => { walker.comboCount = 0; }, 1200);
 
             if (walker.comboCount >= 3) {
               addPetPopularity(walker, 2);
               spriteEl.classList.add('is-spinning');
-              setTimeout(() => spriteEl.classList.remove('is-spinning'), 580);
+              setTimeout(() => spriteEl.classList.remove('is-spinning'), 560);
               const rect = el.getBoundingClientRect();
               spawnHearts(rect.left + rect.width / 2, rect.top, 8);
               showWalkerBubble(walker, `超開心！人氣 +3 (x${walker.comboCount} 💖)`);
             } else {
-              showWalkerBubble(walker, `謝謝摸摸！人氣 ${walker.popularity} ⭐`);
+              const quote = sp.quotes[Math.floor(Math.random() * sp.quotes.length)];
+              showWalkerBubble(walker, `${quote} (人氣 ${walker.popularity}⭐)`);
             }
           } else {
             showWalkerBubble(walker, '呼～安全降落！');
           }
-<!-- ... existing code ... -->
-            // 更新爆破目擊統計與人氣
-            boomCount++;
-            const counterEl = document.getElementById('boomCounterVal');
-            if (counterEl) counterEl.textContent = boomCount;
-            addPetPopularity(w, 3);
-<!-- ... existing code ... -->
+        };
+
+        el.addEventListener('pointerdown', onPointerDown);
+        el.addEventListener('pointermove', onPointerMove);
+        el.addEventListener('pointerup', onPointerUp);
+
+        walkers.push(walker);
+      });
+    }
+
+    function animateWalkers() {
+      const area = document.getElementById('meadowArea');
+      const W = area.clientWidth || 600;
+      const H = area.clientHeight || 320;
+
+      walkers.forEach(w => {
+        if (!w.isDragging && !w.isExploding) {
+          w.x += w.vx;
+          w.y += w.vy;
+          if (w.x < 10 || w.x > W - 65) w.vx *= -1;
+          if (w.y < 10 || w.y > H - 65) w.vy *= -1;
+
+          // 摩擦力讓衝擊波彈飛後慢慢恢復
+          if (Math.abs(w.vx) > 1.5) w.vx *= 0.96;
+          if (Math.abs(w.vy) > 1.5) w.vy *= 0.96;
+
+          // 幼年型態 3 倍大走路走到一半會隨機大爆炸！
+          if (w.isJuvenile && Math.random() < 0.004) {
+            triggerBoom(w);
+          }
+        }
+        w.el.style.left = `${w.x}px`;
+        w.el.style.top = `${w.y}px`;
+      });
+
+      requestAnimationFrame(animateWalkers);
+    }
+
+    function updateTimersUI() {
+      const elapsed = Date.now() - state.lastPhotoAt;
+      const remain = Math.max(0, PENALTY_MS - elapsed);
+
+      if (remain === 0 && state.pets.length > 0) {
+        const removed = state.pets.pop();
+        const sp = getSpeciesById(removed.speciesId);
+        state.lastPhotoAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`😢 超過 3 小時沒拍照，「${sp.name}」跑出去玩了！`, 'warn');
+      }
+
+      const h = String(Math.floor(remain / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((remain % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((remain % 60000) / 1000)).padStart(2, '0');
+      document.getElementById('penaltyTimerText').textContent = `${h}:${m}:${s}`;
+
+      const pct = Math.round((remain / PENALTY_MS) * 100);
+      document.getElementById('vitalityPercentText').textContent = `${pct}%`;
+      const bar = document.getElementById('vitalityBar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full transition-all duration-500 ${pct > 50 ? 'bg-emerald-500' : pct > 20 ? 'bg-amber-400' : 'bg-rose-500'}`;
+    }
+
+    function renderAll() {
+      totalPopularity = state.pets.reduce((sum, p) => sum + (p.popularity || 0), 0);
+      updatePopularityUI();
+      updateHeaderStats();
+      renderPetGrid();
+      renderWalkers();
+    }
+
+    // ==============================
+    // 8. 綁定事件
+    // ==============================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      applyTemperature(17, true); // 預設 17°C 涼爽冬天
+      animateWalkers();
+      updateTimersUI();
+      setInterval(updateTimersUI, 1000);
+
+      // 氣溫控制
+      const slider = document.getElementById('tempRangeSlider');
+      slider.addEventListener('input', (e) => applyTemperature(e.target.value, true));
+      slider.addEventListener('change', (e) => applyTemperature(e.target.value, false));
+      document.querySelectorAll('button[data-temp]').forEach(btn => {
+        btn.addEventListener('click', () => applyTemperature(btn.dataset.temp, false));
+      });
+
+      // 相機按鈕
+      document.getElementById('openCameraBtn').addEventListener('click', async () => {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          const video = document.getElementById('cameraVideo');
+          video.srcObject = cameraStream;
+          video.classList.remove('hidden');
+          document.getElementById('cameraPlaceholder').classList.add('hidden');
+          document.getElementById('snapPhotoBtn').classList.remove('hidden');
+        } catch (err) {
+          showToast('無法開啟相機，請改用「上傳照片」或「模擬快門拍照」！', 'warn');
+        }
+      });
+
+      document.getElementById('snapPhotoBtn').addEventListener('click', () => {
+        const video = document.getElementById('cameraVideo');
+        const canvas = document.getElementById('captureCanvas');
+        canvas.width = 64; canvas.height = 64;
+        canvas.getContext('2d').drawImage(video, 0, 0, 64, 64);
+        const color = detectColorFromCanvas(canvas);
+        adoptRandomUnique(color);
+      });
+
+      document.getElementById('uploadInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById('captureCanvas');
+          canvas.width = 64; canvas.height = 64;
+          canvas.getContext('2d').drawImage(img, 0, 0, 64, 64);
+          const color = detectColorFromCanvas(canvas);
+          adoptRandomUnique(color);
+        };
+        img.src = URL.createObjectURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('mockSnapBtn').addEventListener('click', () => {
+        adoptRandomUnique(null);
+      });
+
+      // 測試工具
+      document.getElementById('testGrowBtn').addEventListener('click', () => {
+        state.pets.forEach(p => { p.adoptedAt -= 18 * 60 * 60 * 1000; });
+        saveState(); renderAll();
+        showToast('🌱 所有動物都長大一階段囉！', 'success');
+      });
+
+      document.getElementById('testJuvenileBtn').addEventListener('click', () => {
+        const now = Date.now();
+        state.pets.forEach(p => { p.adoptedAt = now - 2 * 60 * 60 * 1000; });
+        saveState(); renderAll();
+        showToast('🐣 全部變成幼年 3 倍大！等著看牠們大爆炸吧！', 'success');
+      });
+
+      document.getElementById('testPenaltyBtn').addEventListener('click', () => {
+        state.lastPhotoAt = Date.now() - PENALTY_MS - 1000;
+        updateTimersUI();
+      });
+
+      document.getElementById('testResetBtn').addEventListener('click', () => {
+        state = { pets: createDefaultPets(), lastPhotoAt: Date.now(), totalPhotos: 0 };
+        saveState(); renderAll();
+        showToast('🔄 已重置動物園資料！', 'success');
+      });
+    });
+  </script>
+</body>
+</html>
